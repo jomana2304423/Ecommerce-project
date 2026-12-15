@@ -1,0 +1,55 @@
+<templates xml:space="preserve">
+    <t t-name="bingebay.Dashboard">
+        <main class="o_action overflow-auto p-4 bb-dash">
+            <h1>BingeBay / Management estimates</h1>
+            <form class="d-flex align-items-center gap-3 flex-wrap" t-on-submit="this.refresh">
+                <label>From <input type="date" name="start"/></label>
+                <label>Through <input type="date" name="end"/></label>
+                <button class="btn btn-primary" t-att-disabled="this.state.busy">Refresh</button>
+                <span>Defaults to month to date · UTC</span>
+            </form>
+            <p t-if="this.state.busy" role="status">Loading report…</p>
+            <div class="d-flex gap-2 my-3">
+                <button class="btn btn-secondary" t-on-click="() => this.action.doAction('bingebay.action_expense')">Expenses</button>
+                <button class="btn btn-secondary" t-on-click="() => this.action.doAction('bingebay.action_royalty')">Royalties</button>
+            </div>
+            <p role="alert" t-if="this.state.error" t-out="this.state.error"/>
+            <t t-if="this.state.data">
+                <h2>Top-selling products · <t t-out="this.state.data.currency"/></h2>
+                <p t-if="!this.state.data.top.length">No paid lines in this period.</p>
+                <table t-else="" class="table">
+                    <thead><tr><th>Product</th><th>Title</th><th>Sales</th><th>Purchases</th><th>Rentals</th><th>Net value</th></tr></thead>
+                    <tbody><tr t-foreach="this.state.data.top" t-as="row" t-key="row_index">
+                        <td t-foreach="row" t-as="cell" t-key="cell_index"><t t-out="cell"/>
+                            <progress t-if="cell_index === 2" t-att-value="cell" t-att-max="this.state.data.top[0][2]"/>
+                        </td>
+                    </tr></tbody>
+                </table>
+                <h2>Revenue by source</h2>
+                <div class="bb-stats">
+                    <article t-foreach="this.state.data.mix" t-as="part" t-key="part[0]">
+                        <span t-out="part[0]"/><strong t-out="part[1]"/>
+                        <progress t-att-value="part[1]" t-att-max="this.state.data.total"/>
+                    </article>
+                </div>
+                <h2>Monthly results</h2>
+                <table class="table">
+                    <thead><tr><th>Month</th><th>Revenue</th><th>Costs incl. tax</th><th>Net income</th></tr></thead>
+                    <tbody><tr t-foreach="this.state.data.trend" t-as="month" t-key="month[0]">
+                        <td t-foreach="month" t-as="value" t-key="value_index"><t t-out="value"/>
+                            <progress t-if="value_index === 1 || value_index === 2" t-att-value="value" t-att-max="this.state.data.peak"/>
+                        </td>
+                    </tr></tbody>
+                </table>
+                <h2>Finance, cart recovery and audience</h2>
+                <p>Content and production show current inventory. Submissions are grouped by current status for the selected intake dates.</p>
+                <div class="bb-stats">
+                    <article t-foreach="this.state.data.metrics" t-as="metric" t-key="metric[0]">
+                        <span t-out="metric[0]"/><strong t-out="metric[1]"/>
+                        <progress t-if="metric[0] === 'Recovery %'" t-att-value="metric[1]" max="100"/>
+                    </article>
+                </div>
+            </t>
+        </main>
+    </t>
+</templates>

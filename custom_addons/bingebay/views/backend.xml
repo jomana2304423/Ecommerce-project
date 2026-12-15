@@ -1,0 +1,591 @@
+<?xml version="1.0" ?>
+<odoo>
+    <menuitem id="root" name="BingeBay Management" web_icon="bingebay,static/description/icon.png"/>
+    <menuitem id="menu_catalog" name="Content Management" parent="root" sequence="10"/>
+    <menuitem id="menu_studio" name="Creator Hub" parent="root" sequence="10"/>
+    <menuitem id="menu_sales" name="Access" parent="root" sequence="10"/>
+    <menuitem id="menu_ledger" name="Financial Management" parent="root" sequence="10"/>
+    <record id="title_list" model="ir.ui.view">
+        <field name="name">bay.title.list</field>
+        <field name="model">bay.title</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="origin"/>
+                <field name="original"/>
+                <field name="featured"/>
+                <field name="published"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_title" model="ir.actions.act_window">
+        <field name="name">Titles</field>
+        <field name="res_model">bay.title</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_title" name="Titles" parent="menu_catalog" sequence="10" action="action_title"/>
+    <record id="genre_list" model="ir.ui.view">
+        <field name="name">bay.genre.list</field>
+        <field name="model">bay.genre</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_genre" model="ir.actions.act_window">
+        <field name="name">Genres</field>
+        <field name="res_model">bay.genre</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_genre" name="Genres" parent="menu_catalog" sequence="10" action="action_genre"/>
+    <record id="season_list" model="ir.ui.view">
+        <field name="name">bay.season.list</field>
+        <field name="model">bay.season</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="title_id"/>
+                <field name="number"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_season" model="ir.actions.act_window">
+        <field name="name">Seasons</field>
+        <field name="res_model">bay.season</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_season" name="Seasons" parent="menu_catalog" sequence="10" action="action_season"/>
+    <record id="episode_list" model="ir.ui.view">
+        <field name="name">bay.episode.list</field>
+        <field name="model">bay.episode</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="season_id"/>
+                <field name="number"/>
+                <field name="published"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_episode" model="ir.actions.act_window">
+        <field name="name">Episodes</field>
+        <field name="res_model">bay.episode</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_episode" name="Episodes" parent="menu_catalog" sequence="10" action="action_episode"/>
+    <record id="offer_list" model="ir.ui.view">
+        <field name="name">bay.offer.list</field>
+        <field name="model">bay.offer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="product_id"/>
+                <field name="kind"/>
+                <field name="title_id"/>
+                <field name="hours"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_offer" model="ir.actions.act_window">
+        <field name="name">Products and plans</field>
+        <field name="res_model">bay.offer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_offer" name="Products and plans" parent="menu_catalog" sequence="10" action="action_offer"/>
+    <record id="submission_list" model="ir.ui.view">
+        <field name="name">bay.submission.list</field>
+        <field name="model">bay.submission</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="category"/>
+                <field name="kind"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="production_list" model="ir.ui.view">
+        <field name="name">bay.production.list</field>
+        <field name="model">bay.production</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="writer_id"/>
+                <field name="producer_id"/>
+                <field name="budget"/>
+                <field name="actual"/>
+                <field name="variance"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_production" model="ir.actions.act_window">
+        <field name="name">AI Production</field>
+        <field name="res_model">bay.production</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_production" name="AI Production" parent="root" sequence="10" action="action_production"/>
+    <record id="sponsor_list" model="ir.ui.view">
+        <field name="name">bay.sponsor.list</field>
+        <field name="model">bay.sponsor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="start"/>
+                <field name="end"/>
+                <field name="amount"/>
+                <field name="received"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_sponsor" model="ir.actions.act_window">
+        <field name="name">Sponsors</field>
+        <field name="res_model">bay.sponsor</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_sponsor" name="Sponsors" parent="root" sequence="10" action="action_sponsor"/>
+    <record id="expense_list" model="ir.ui.view">
+        <field name="name">bay.expense.list</field>
+        <field name="model">bay.expense</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="category"/>
+                <field name="production_id"/>
+                <field name="amount"/>
+                <field name="posted"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_expense" model="ir.actions.act_window">
+        <field name="name">Expenses</field>
+        <field name="res_model">bay.expense</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_expense" name="Expenses" parent="menu_ledger" sequence="10" action="action_expense"/>
+    <record id="royalty_list" model="ir.ui.view">
+        <field name="name">bay.royalty.list</field>
+        <field name="model">bay.royalty</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id"/>
+                <field name="agreement_id"/>
+                <field name="pass_id"/>
+                <field name="revenue"/>
+                <field name="rate"/>
+                <field name="amount"/>
+                <field name="reversed"/>
+                <field name="settlement"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_royalty" model="ir.actions.act_window">
+        <field name="name">Creator Royalties</field>
+        <field name="res_model">bay.royalty</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_royalty" name="Creator Royalties" parent="menu_ledger" sequence="10" action="action_royalty"/>
+    <record id="pass_list" model="ir.ui.view">
+        <field name="name">bay.pass.list</field>
+        <field name="model">bay.pass</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id"/>
+                <field name="line_id"/>
+                <field name="kind"/>
+                <field name="start"/>
+                <field name="end"/>
+                <field name="revenue"/>
+                <field name="revoked"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_script" model="ir.actions.act_window">
+        <field name="name">Script Submissions</field>
+        <field name="res_model">bay.submission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('category','=','script')]</field>
+        <field name="context">{'default_category':'script'}</field>
+    </record>
+    <menuitem id="menu_script" name="Script Submissions" parent="menu_studio" sequence="10" action="action_script"/>
+    <record id="action_film" model="ir.actions.act_window">
+        <field name="name">Film Submissions</field>
+        <field name="res_model">bay.submission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('category','=','film')]</field>
+        <field name="context">{'default_category':'film'}</field>
+    </record>
+    <menuitem id="menu_film" name="Film Submissions" parent="menu_studio" sequence="10" action="action_film"/>
+    <record id="action_agreements" model="ir.actions.act_window">
+        <field name="name">Creator Agreements</field>
+        <field name="res_model">bay.submission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','in',['agreement','confirmed','production','ready','published'])]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_agreements" name="Creator Agreements" parent="menu_studio" sequence="10" action="action_agreements"/>
+    <record id="action_subscriptions" model="ir.actions.act_window">
+        <field name="name">Subscriptions</field>
+        <field name="res_model">bay.pass</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind','in',['month', 'year'])]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_subscriptions" name="Subscriptions" parent="menu_sales" sequence="10" action="action_subscriptions"/>
+    <record id="action_rentals" model="ir.actions.act_window">
+        <field name="name">Rentals</field>
+        <field name="res_model">bay.pass</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind','in',['rent'])]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_rentals" name="Rentals" parent="menu_sales" sequence="10" action="action_rentals"/>
+    <record id="action_purchases" model="ir.actions.act_window">
+        <field name="name">Purchases</field>
+        <field name="res_model">bay.pass</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind','in',['buy'])]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem id="menu_purchases" name="Purchases" parent="menu_sales" sequence="10" action="action_purchases"/>
+    <record id="title_form" model="ir.ui.view">
+        <field name="name">bay.title.form</field>
+        <field name="model">bay.title</field>
+        <field name="arch" type="xml">
+            <form>
+                <header/>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="origin"/>
+                            <field name="submission_id"/>
+                            <field name="method"/>
+                            <field name="genres" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="language"/>
+                            <field name="minutes"/>
+                            <field name="rating"/>
+                            <field name="original"/>
+                            <field name="featured"/>
+                            <field name="published"/>
+                            <field name="released"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Story">
+                            <group>
+                                <field name="synopsis"/>
+                                <field name="poster"/>
+                            </group>
+                        </page>
+                        <page string="Playback">
+                            <group>
+                                <field name="media"/>
+                                <field name="seasons" invisible="kind not in ['series','show']"/>
+                            </group>
+                        </page>
+                        <page string="Commerce">
+                            <group>
+                                <field name="offers"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="offer_form" model="ir.ui.view">
+        <field name="name">bay.offer.form</field>
+        <field name="model">bay.offer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header/>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="kind"/>
+                        </group>
+                        <group>
+                            <field name="title_id" invisible="kind in ['month','year']" required="kind in ['buy','rent']"/>
+                            <field name="hours" invisible="kind != 'rent'"/>
+                            <field name="included" widget="many2many_tags" invisible="kind not in ['month','year']"/>
+                            <field name="benefits"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="submission_form" model="ir.ui.view">
+        <field name="name">bay.submission.form</field>
+        <field name="model">bay.submission</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="action_submit" string="Submit" invisible="state not in ['draft','revision']"/>
+                    <button type="object" name="action_review" string="Review" invisible="state not in ['submitted','resubmitted']"/>
+                    <button type="object" name="action_rights" string="Rights" invisible="state != 'review' or category != 'film'"/>
+                    <button type="object" name="action_revision" string="Revision" invisible="state not in ['review','rights']"/>
+                    <button type="object" name="action_reject" string="Reject" invisible="state not in ['review','rights']"/>
+                    <button type="object" name="action_accept" string="Accept" invisible="state != ('review' if category == 'script' else 'rights')"/>
+                    <button type="object" name="action_agreement" string="Agreement" invisible="state != 'accepted'"/>
+                    <button type="object" name="action_sign" string="Sign" invisible="state != 'agreement'"/>
+                    <button type="object" name="action_prepare" string="Prepare" invisible="state != 'confirmed'"/>
+                    <button type="object" name="action_publish" string="Publish" invisible="state not in ['ready','production']"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="reference"/>
+                            <field name="category"/>
+                            <field name="partner_id"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="portfolio"/>
+                        </group>
+                        <group>
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="genre"/>
+                            <field name="language"/>
+                            <field name="minutes"/>
+                            <field name="seasons" invisible="kind not in ['series','show']" required="kind in ['series','show']"/>
+                            <field name="episodes" invisible="kind not in ['series','show']" required="kind in ['series','show']"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work">
+                            <group>
+                                <field name="synopsis"/>
+                                <field name="style" required="category == 'script'" invisible="category != 'script'"/>
+                                <field name="vision" invisible="category != 'script'"/>
+                                <field name="territories" invisible="category != 'film'"/>
+                                <field name="filename" invisible="1"/>
+                                <field name="work" filename="filename"/>
+                                <field name="consent"/>
+                            </group>
+                        </page>
+                        <page string="Review">
+                            <group>
+                                <field name="reviewer_id"/>
+                                <field name="decision_at"/>
+                                <field name="assessment"/>
+                                <field name="feedback"/>
+                            </group>
+                        </page>
+                        <page string="Agreement">
+                            <group>
+                                <field name="rights"/>
+                                <field name="contract"/>
+                                <field name="start"/>
+                                <field name="end"/>
+                                <field name="rate"/>
+                                <field name="original_rights"/>
+                            </group>
+                        </page>
+                        <page string="Release">
+                            <group>
+                                <field name="projects" readonly="1" groups="bingebay.review,bingebay.producer"/>
+                                <field name="titles" readonly="1" groups="bingebay.review,bingebay.editor"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="production_form" model="ir.ui.view">
+        <field name="name">bay.production.form</field>
+        <field name="model">bay.production</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="action_next" string="Next" invisible="state in ['hold','canceled','published','ready']"/>
+                    <button type="object" name="action_hold" string="Hold" invisible="state in ['hold','published','canceled']"/>
+                    <button type="object" name="action_resume" string="Resume" invisible="state != 'hold'"/>
+                    <button type="object" name="action_cancel" string="Cancel" invisible="state in ['published','canceled']"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="writer_id"/>
+                            <field name="style"/>
+                            <field name="vision"/>
+                            <field name="producer_id"/>
+                        </group>
+                        <group>
+                            <field name="start"/>
+                            <field name="deadline"/>
+                            <field name="budget"/>
+                            <field name="actual"/>
+                            <field name="variance"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Production">
+                            <group>
+                                <field name="tools"/>
+                                <field name="notes"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="sponsor_form" model="ir.ui.view">
+        <field name="name">bay.sponsor.form</field>
+        <field name="model">bay.sponsor</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="action_next" string="Next" invisible="state == 'completed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="production_id"/>
+                            <field name="placement"/>
+                            <field name="logo"/>
+                            <field name="public"/>
+                        </group>
+                        <group>
+                            <field name="start"/>
+                            <field name="end"/>
+                            <field name="amount"/>
+                            <field name="received"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="pass_form" model="ir.ui.view">
+        <field name="name">bay.pass.form</field>
+        <field name="model">bay.pass</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="action_revoke" string="Revoke" confirm="Reverse this grant and royalty?" invisible="revoked"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="line_id"/>
+                            <field name="transaction_id"/>
+                            <field name="revenue"/>
+                            <field name="kind"/>
+                            <field name="title_id"/>
+                            <field name="included"/>
+                        </group>
+                        <group>
+                            <field name="start"/>
+                            <field name="end"/>
+                            <field name="revoked"/>
+                            <field name="canceled"/>
+                            <field name="renewal"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="royalty_form" model="ir.ui.view">
+        <field name="name">bay.royalty.form</field>
+        <field name="model">bay.royalty</field>
+        <field name="arch" type="xml">
+            <form>
+                <header/>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="agreement_id" readonly="1"/>
+                            <field name="pass_id" readonly="1"/>
+                            <field name="revenue" readonly="1"/>
+                            <field name="rate" readonly="1"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="reversed" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="settlement"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="submission_search" model="ir.ui.view">
+        <field name="name">bay.submission.search</field>
+        <field name="model">bay.submission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <filter name="pending" string="Awaiting review" domain="[('state','in',['submitted','resubmitted'])]"/>
+                <filter name="changes" string="Needs revision" domain="[('state','=','revision')]"/>
+                <group>
+                    <filter name="by_stage" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="by_kind" string="Format" context="{'group_by':'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="title_search" model="ir.ui.view">
+        <field name="name">bay.title.search</field>
+        <field name="model">bay.title</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="genres"/>
+                <filter name="live" string="Published" domain="[('published','=',True)]"/>
+                <separator/>
+                <filter name="original" string="Originals" domain="[('original','=',True)]"/>
+                <group>
+                    <filter name="format" string="Format" context="{'group_by':'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">bingebay.dashboard</field>
+    </record>
+    <menuitem id="dashboard" name="Dashboard" parent="root" action="action_dashboard" groups="bingebay.finance" sequence="1"/>
+</odoo>

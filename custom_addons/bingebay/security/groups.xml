@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="editor" model="res.groups">
+        <field name="name">BingeBay Content editor</field>
+        <field name="user_ids" eval="[(4,ref('base.user_admin'))]"/>
+    </record>
+    <record id="review" model="res.groups">
+        <field name="name">BingeBay Creator reviewer</field>
+        <field name="user_ids" eval="[(4,ref('base.user_admin'))]"/>
+    </record>
+    <record id="producer" model="res.groups">
+        <field name="name">BingeBay Production manager</field>
+        <field name="user_ids" eval="[(4,ref('base.user_admin'))]"/>
+    </record>
+    <record id="sponsor" model="res.groups">
+        <field name="name">BingeBay Sponsor manager</field>
+        <field name="user_ids" eval="[(4,ref('base.user_admin'))]"/>
+    </record>
+    <record id="finance" model="res.groups">
+        <field name="name">BingeBay Finance manager</field>
+        <field name="user_ids" eval="[(4,ref('base.user_admin'))]"/>
+    </record>
+</odoo>

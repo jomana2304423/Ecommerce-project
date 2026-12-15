@@ -1,0 +1,11 @@
+bingebay 69 XML IDs checked
+bingebay_demo 61 XML IDs checked
+test_income (__main__.Policy.test_income) ... ok
+test_month_and_renewal (__main__.Policy.test_month_and_renewal) ... ok
+test_payment (__main__.Policy.test_payment) ... ok
+test_rent_and_buy (__main__.Policy.test_rent_and_buy) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK

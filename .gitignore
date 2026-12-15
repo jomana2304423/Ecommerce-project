@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.log
+*.dump
+*.backup
+
+*.tar
+private/
+*.mp4
+*.webm
+!custom_addons/bingebay_demo/data/playback.mp4

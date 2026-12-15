@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export BINGEBAY_ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "${ODOO_ROOT:-$HOME/odoo}"
+paths=$(awk -F= '/^addons_path *=/{gsub(/ /,"",$2);print $2}' config/odoo.conf)
+test -n "$paths"
+export BAY_PATHS="$paths,/opt/odoo/bingebay_addons"
+compose() {
+    sudo BINGEBAY_ROOT="$BINGEBAY_ROOT" BAY_PATHS="$BAY_PATHS" docker compose -p odoo20 -f docker-compose.yml -f "$BINGEBAY_ROOT/config/compose.yml" "$@"
+}
+case "${1:-ps}" in
+install|demo|upgrade|test)
+    db=${2:?Specify existing database}
+    [[ "$db" =~ ^[a-zA-Z0-9_]+$ ]]
+    compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$1" -Atc "select count(*) from ir_module_module"' _ "$db"
+    flags=(-u bingebay --no-http)
+    if [[ $1 == install ]]; then flags=(-i bingebay --no-http); fi
+    if [[ $1 == demo ]]; then flags=(-i bingebay_demo --no-http); fi
+    if [[ $1 == test ]]; then flags=(-u bingebay --test-tags /bingebay); fi
+    compose stop odoo
+    trap 'compose up -d --no-deps odoo' EXIT
+    compose run --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 --stop-after-init "${flags[@]}"
+    ;;
+backup)
+    umask 077
+    dir=$(mktemp -d "$HOME/bay-backup.XXXXXX")
+    compose stop odoo
+    trap 'compose start odoo' EXIT
+    compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$1"' _ "${2:?existing database}" > "$dir/database.dump"
+    compose run --rm --no-deps --entrypoint tar odoo -C /var/lib/odoo -cf - filestore > "$dir/files.tar"
+    echo "$dir"
+    ;;
+audit)
+    compose ps -a
+    sudo docker inspect odoo20-odoo-1 --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}'
+    compose exec -T db sh -c 'psql -U "$POSTGRES_USER" postgres -Atc "select datname from pg_database"'
+    ;;
+*) compose "${@:-ps}";;
+esac

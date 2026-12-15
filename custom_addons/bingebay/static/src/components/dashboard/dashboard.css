@@ -1,0 +1,7 @@
+.bb-dash { background: #11122b; color: #ebebfc; }
+.bb-dash h1, .bb-dash h2 { color: #ff9678; margin: 1.5rem 0; }
+.bb-dash input { color: #15162b; background: white; border-radius: .35rem; padding: .4rem; }
+.bb-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap: 1rem; }
+.bb-stats article { background: #222543; border-radius: 1rem; padding: 1.4rem; }
+.bb-stats strong { display:block; font-size: 2rem; color: #8fe6d6; }
+.bb-dash progress { display:block; accent-color: #ff9678; }

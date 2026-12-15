@@ -1,0 +1,5 @@
+services:
+  odoo:
+    volumes:
+      - "${BINGEBAY_ROOT:?use ./bay}/custom_addons:/opt/odoo/bingebay_addons:ro"
+    command: ["--addons-path=${BAY_PATHS:?use ./bay}"]

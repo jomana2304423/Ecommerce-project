@@ -1,0 +1,77 @@
+.bb {
+    --ink: #0c0d20;
+    --peach: #ff8c6d;
+    --aqua: #89e6da;
+    background: var(--ink);
+    color: #f6f5ff;
+    min-height: 85vh;
+    padding: 0 6vw 5rem;
+    font: 1rem/1.6 system-ui, sans-serif;
+}
+.bb h1, .bb h2, .bb h3 { color: inherit; font-weight: 800; letter-spacing: -.04em; }
+.bb h1 { font-size: clamp(2.6rem, 7vw, 6.7rem); max-width: 15ch; line-height: 1; margin: 1.4rem 0; }
+.bb h2 { margin: 2rem 0 1rem; }
+.bb p { max-width: 60ch; color: #d6d6ea; }
+.bb nav, .bb-search, .bb-offers { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 1.6rem 0; }
+.bb nav { font-size: .94rem; margin-bottom: 1rem; }
+.bb a { text-decoration: none; color: var(--aqua); }
+.bb nav a, .bb-card strong { color: white; }
+.bb a:hover { color: var(--peach); }
+.bb .bb-mark { color: var(--peach); margin-right: auto; font-size: 1.55rem; letter-spacing: -.07em; font-weight: 900; }
+.bb small { color: var(--aqua); text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
+.bb-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(100deg,#171833 15%,#41245377 80%), repeating-radial-gradient(ellipse at 80% 80%,#372348 0 12px,#683857 13px 14px);
+    border-radius: 2rem;
+    padding: clamp(2rem,5vw,6rem);
+}
+.bb-hero::before {
+    content: ""; position: absolute; z-index: -1; width: 42%; aspect-ratio: 1; border-radius: 50%; right: 3%; top: 14%;
+    background: radial-gradient(circle at 25% 65%,#17142d 32%,#512544 57%,#ff8865 71%,#ffe4a1 78%);
+    box-shadow: 10px -18px 75px #ff714566;
+}
+.bb-hero p { max-width: min(46ch,65%); }
+.bb button, .bb .bb-cta {
+    display: inline-block; background: var(--peach); color: #151427; font-weight: 750;
+    border: none; padding: .8rem 1.35rem; border-radius: 2rem;
+}
+.bb button:hover, .bb .bb-cta:hover { background: var(--aqua); color: var(--ink); }
+.bb input:not([type=checkbox]), .bb select, .bb textarea {
+    background: #191b34; color: white; padding: .72rem 1rem; border: 1px solid #555673; border-radius: .8rem; min-width: 0;
+}
+.bb-search input { flex: 1 1 15rem; }
+.bb-grid { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fill,minmax(min(190px,100%),1fr)); margin: 2rem 0; }
+.bb .bb-card { color: #bcbed9; font-size: .88rem; }
+.bb-card strong { font-size: 1.08rem; }
+.bb-art {
+    --h: 16; position: relative; aspect-ratio: 3/4; border-radius: 1rem; margin-bottom: .85rem;
+    display: flex; align-items: end; overflow: hidden; color: white;
+    background: linear-gradient(0deg,#121227 1%,transparent 80%),
+        radial-gradient(circle at 58% 34%,hsl(var(--h) 94% 80%) 0 18%,transparent 18.5%),
+        repeating-linear-gradient(calc(var(--h) * 1deg),transparent 0 10px,#fff2 10px 11px),
+        linear-gradient(140deg,hsl(var(--h) 58% 27%),hsl(calc(var(--h) + 38) 73% 56%));
+}
+.bb-art.tone-1 { --h: 205; } .bb-art.tone-2 { --h: 315; } .bb-art.tone-3 { --h: 165; }
+.bb-art.tone-4 { --h: 36; } .bb-art.tone-5 { --h: 255; }
+.bb-art span { font: 800 2rem/1 system-ui; letter-spacing: -.06em; padding: 1rem; overflow-wrap: anywhere; }
+.bb-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bb-art small { position: absolute; left: 1rem; top: 1rem; padding: .3rem .55rem; background: #0c0d20; border-radius: .35rem; font-size: .64rem; }
+.bb-card:hover .bb-art { outline: 2px solid var(--aqua); }
+.bb-panel, .bb-offers form, .bb-work { background: #171931; border: 1px solid #353654; border-radius: 1rem; padding: 1.6rem; margin: 1rem 0; }
+.bb-panel h2 { margin-top: 0; }
+.bb-offers form { flex: 1 1 240px; }
+.bb video { width: 100%; max-height: 72vh; background: black; margin: 1.5rem 0; }
+.bb-work { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(20rem,100%),1fr)); }
+.bb-work label { min-width: 0; }
+.bb-work input:not([type=checkbox]), .bb-work select, .bb-work textarea { width: 100%; display: block; margin-top: .4rem; }
+.bb-work:not(:has(option:is([value=series],[value=show]):checked)) .bb-series { display: none; }
+.bb footer { padding-top: 2rem; border-top: 1px solid #353654; margin-top: 4rem; }
+@media(max-width:600px) {
+    .bb-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+    .bb-art span { font-size: 1.35rem; }
+    .bb nav { gap: .65rem; }
+    .bb-hero::before { opacity: .44; }
+    .bb-hero p { max-width: 100%; }
+}

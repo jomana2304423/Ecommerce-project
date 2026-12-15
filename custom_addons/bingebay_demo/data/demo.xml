@@ -1,0 +1,463 @@
+<?xml version="1.0" ?>
+<odoo noupdate="1">
+    <record id="cat_rent" model="product.public.category">
+        <field name="name">Rentals</field>
+    </record>
+    <record id="cat_buy" model="product.public.category">
+        <field name="name">Own a title</field>
+    </record>
+    <record id="cat_month" model="product.public.category">
+        <field name="name">Monthly plans</field>
+    </record>
+    <record id="cat_year" model="product.public.category">
+        <field name="name">Annual plans</field>
+    </record>
+    <record id="gt0" model="bay.genre">
+        <field name="name">Science fiction</field>
+    </record>
+    <record id="t0" model="bay.title">
+        <field name="name">Orbit of Dust</field>
+        <field name="kind">movie</field>
+        <field name="genres" eval="[(6,0,[ref('gt0')])]"/>
+        <field name="synopsis">An astronomer in Siwa catches a transmission from a city buried beneath the dunes.</field>
+        <field name="minutes">1</field>
+        <field name="featured">True</field>
+        <field name="original">True</field>
+        <field name="method">human</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="product_rentt0" model="product.product">
+        <field name="name">Orbit of Dust / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt0" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt0"/>
+        <field name="title_id" ref="t0"/>
+    </record>
+    <record id="product_buyt0" model="product.product">
+        <field name="name">Orbit of Dust / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt0" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt0"/>
+        <field name="title_id" ref="t0"/>
+    </record>
+    <record id="gt1" model="bay.genre">
+        <field name="name">Mystery</field>
+    </record>
+    <record id="t1" model="bay.title">
+        <field name="name">Salt Lines</field>
+        <field name="kind">series</field>
+        <field name="genres" eval="[(6,0,[ref('gt1')])]"/>
+        <field name="synopsis">Two sisters follow a trail of letters along the Red Sea.</field>
+        <field name="minutes">1</field>
+        <field name="featured">False</field>
+        <field name="original">False</field>
+        <field name="method">human</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="st1" model="bay.season">
+        <field name="title_id" ref="t1"/>
+        <field name="name">Season one</field>
+    </record>
+    <record id="e1t1" model="bay.episode">
+        <field name="season_id" ref="st1"/>
+        <field name="name">Opening</field>
+        <field name="number">1</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="published">True</field>
+    </record>
+    <record id="e2t1" model="bay.episode">
+        <field name="season_id" ref="st1"/>
+        <field name="name">Return</field>
+        <field name="number">2</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="published">True</field>
+    </record>
+    <record id="product_rentt1" model="product.product">
+        <field name="name">Salt Lines / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt1" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt1"/>
+        <field name="title_id" ref="t1"/>
+    </record>
+    <record id="product_buyt1" model="product.product">
+        <field name="name">Salt Lines / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt1" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt1"/>
+        <field name="title_id" ref="t1"/>
+    </record>
+    <record id="gt2" model="bay.genre">
+        <field name="name">Culture</field>
+    </record>
+    <record id="t2" model="bay.title">
+        <field name="name">After Hours</field>
+        <field name="kind">show</field>
+        <field name="genres" eval="[(6,0,[ref('gt2')])]"/>
+        <field name="synopsis">Meet the musicians who keep Cairo awake until the first train.</field>
+        <field name="minutes">1</field>
+        <field name="featured">False</field>
+        <field name="original">False</field>
+        <field name="method">human</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="st2" model="bay.season">
+        <field name="title_id" ref="t2"/>
+        <field name="name">Season one</field>
+    </record>
+    <record id="e1t2" model="bay.episode">
+        <field name="season_id" ref="st2"/>
+        <field name="name">Opening</field>
+        <field name="number">1</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="published">True</field>
+    </record>
+    <record id="e2t2" model="bay.episode">
+        <field name="season_id" ref="st2"/>
+        <field name="name">Return</field>
+        <field name="number">2</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="published">True</field>
+    </record>
+    <record id="product_rentt2" model="product.product">
+        <field name="name">After Hours / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt2" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt2"/>
+        <field name="title_id" ref="t2"/>
+    </record>
+    <record id="product_buyt2" model="product.product">
+        <field name="name">After Hours / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt2" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt2"/>
+        <field name="title_id" ref="t2"/>
+    </record>
+    <record id="gt3" model="bay.genre">
+        <field name="name">Animation</field>
+    </record>
+    <record id="t3" model="bay.title">
+        <field name="name">Paper Harbor</field>
+        <field name="kind">short</field>
+        <field name="genres" eval="[(6,0,[ref('gt3')])]"/>
+        <field name="synopsis">A tiny folded boat crosses the Mediterranean in search of a home.</field>
+        <field name="minutes">1</field>
+        <field name="featured">False</field>
+        <field name="original">True</field>
+        <field name="method">ai</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="product_rentt3" model="product.product">
+        <field name="name">Paper Harbor / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt3" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt3"/>
+        <field name="title_id" ref="t3"/>
+    </record>
+    <record id="product_buyt3" model="product.product">
+        <field name="name">Paper Harbor / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt3" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt3"/>
+        <field name="title_id" ref="t3"/>
+    </record>
+    <record id="gt4" model="bay.genre">
+        <field name="name">Drama</field>
+    </record>
+    <record id="t4" model="bay.title">
+        <field name="name">The Last Ferry</field>
+        <field name="kind">movie</field>
+        <field name="genres" eval="[(6,0,[ref('gt4')])]"/>
+        <field name="synopsis">On his final shift a ferryman carries a passenger who knows his future.</field>
+        <field name="minutes">1</field>
+        <field name="featured">False</field>
+        <field name="original">False</field>
+        <field name="method">human</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="product_rentt4" model="product.product">
+        <field name="name">The Last Ferry / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt4" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt4"/>
+        <field name="title_id" ref="t4"/>
+    </record>
+    <record id="product_buyt4" model="product.product">
+        <field name="name">The Last Ferry / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt4" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt4"/>
+        <field name="title_id" ref="t4"/>
+    </record>
+    <record id="gt5" model="bay.genre">
+        <field name="name">Nature</field>
+    </record>
+    <record id="t5" model="bay.title">
+        <field name="name">Field Notes</field>
+        <field name="kind">documentary</field>
+        <field name="genres" eval="[(6,0,[ref('gt5')])]"/>
+        <field name="synopsis">A season on the Nile with a family of migrating herons.</field>
+        <field name="minutes">1</field>
+        <field name="featured">False</field>
+        <field name="original">False</field>
+        <field name="method">human</field>
+        <field name="published">True</field>
+        <field name="media" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+    </record>
+    <record id="product_rentt5" model="product.product">
+        <field name="name">Field Notes / rent</field>
+        <field name="type">service</field>
+        <field name="list_price">15</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_rent')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_rentt5" model="bay.offer">
+        <field name="kind">rent</field>
+        <field name="product_id" ref="product_rentt5"/>
+        <field name="title_id" ref="t5"/>
+    </record>
+    <record id="product_buyt5" model="product.product">
+        <field name="name">Field Notes / buy</field>
+        <field name="type">service</field>
+        <field name="list_price">55</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_buy')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_buyt5" model="bay.offer">
+        <field name="kind">buy</field>
+        <field name="product_id" ref="product_buyt5"/>
+        <field name="title_id" ref="t5"/>
+    </record>
+    <record id="product_month3" model="product.product">
+        <field name="name">Discovery / month</field>
+        <field name="type">service</field>
+        <field name="list_price">99</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_month')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_month3" model="bay.offer">
+        <field name="kind">month</field>
+        <field name="product_id" ref="product_month3"/>
+        <field name="included" eval="[(6,0,[ref('t0'),ref('t1'),ref('t2')])]"/>
+        <field name="benefits">3 titles · manual renewal</field>
+    </record>
+    <record id="product_year3" model="product.product">
+        <field name="name">Discovery / year</field>
+        <field name="type">service</field>
+        <field name="list_price">990</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_year')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_year3" model="bay.offer">
+        <field name="kind">year</field>
+        <field name="product_id" ref="product_year3"/>
+        <field name="included" eval="[(6,0,[ref('t0'),ref('t1'),ref('t2')])]"/>
+        <field name="benefits">3 titles · manual renewal</field>
+    </record>
+    <record id="product_month6" model="product.product">
+        <field name="name">All Access / month</field>
+        <field name="type">service</field>
+        <field name="list_price">199</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_month')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_month6" model="bay.offer">
+        <field name="kind">month</field>
+        <field name="product_id" ref="product_month6"/>
+        <field name="included" eval="[(6,0,[ref('t0'),ref('t1'),ref('t2'),ref('t3'),ref('t4'),ref('t5')])]"/>
+        <field name="benefits">6 titles · manual renewal</field>
+    </record>
+    <record id="product_year6" model="product.product">
+        <field name="name">All Access / year</field>
+        <field name="type">service</field>
+        <field name="list_price">1990</field>
+        <field name="public_categ_ids" eval="[(6,0,[ref('cat_year')])]"/>
+        <field name="is_published">True</field>
+        <field name="invoice_policy">order</field>
+    </record>
+    <record id="offer_year6" model="bay.offer">
+        <field name="kind">year</field>
+        <field name="product_id" ref="product_year6"/>
+        <field name="included" eval="[(6,0,[ref('t0'),ref('t1'),ref('t2'),ref('t3'),ref('t4'),ref('t5')])]"/>
+        <field name="benefits">6 titles · manual renewal</field>
+    </record>
+    <record id="creator" model="res.partner">
+        <field name="name">Demo / Noor Coast</field>
+    </record>
+    <record id="script" model="bay.submission">
+        <field name="name">Demo / Northern Light</field>
+        <field name="partner_id" ref="creator"/>
+        <field name="category">script</field>
+        <field name="kind">movie</field>
+        <field name="synopsis">A lighthouse keeper receives a letter dated tomorrow.</field>
+        <field name="language">Arabic</field>
+        <field name="minutes">5</field>
+        <field name="style">Illustrated</field>
+        <field name="consent">True</field>
+        <field name="filename">sample.pdf</field>
+        <field name="work" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="feedback"/>
+        <field name="rights">Classroom sample</field>
+        <field name="contract" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="start">2025-01-01</field>
+        <field name="end">2035-12-31</field>
+    </record>
+    <function model="bay.submission" name="action_submit" eval="[[ref('script')]]"/>
+    <function model="bay.submission" name="action_review" eval="[[ref('script')]]"/>
+    <function model="bay.submission" name="action_accept" eval="[[ref('script')]]"/>
+    <function model="bay.submission" name="action_agreement" eval="[[ref('script')]]"/>
+    <function model="bay.submission" name="action_sign" eval="[[ref('script')]]"/>
+    <function model="bay.submission" name="action_prepare" eval="[[ref('script')]]"/>
+    <record id="revision" model="bay.submission">
+        <field name="name">Demo / East Station</field>
+        <field name="partner_id" ref="creator"/>
+        <field name="category">script</field>
+        <field name="kind">movie</field>
+        <field name="synopsis">A lighthouse keeper receives a letter dated tomorrow.</field>
+        <field name="language">Arabic</field>
+        <field name="minutes">5</field>
+        <field name="style">Illustrated</field>
+        <field name="consent">True</field>
+        <field name="filename">sample.pdf</field>
+        <field name="work" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="feedback">Please expand the ending.</field>
+        <field name="rights">Classroom sample</field>
+        <field name="contract" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="start">2025-01-01</field>
+        <field name="end">2035-12-31</field>
+    </record>
+    <function model="bay.submission" name="action_submit" eval="[[ref('revision')]]"/>
+    <function model="bay.submission" name="action_review" eval="[[ref('revision')]]"/>
+    <function model="bay.submission" name="action_revision" eval="[[ref('revision')]]"/>
+    <record id="film" model="bay.submission">
+        <field name="name">Demo / Blue Hour</field>
+        <field name="partner_id" ref="creator"/>
+        <field name="category">film</field>
+        <field name="kind">movie</field>
+        <field name="synopsis">A lighthouse keeper receives a letter dated tomorrow.</field>
+        <field name="language">Arabic</field>
+        <field name="minutes">5</field>
+        <field name="style">Illustrated</field>
+        <field name="consent">True</field>
+        <field name="filename">playback.mp4</field>
+        <field name="work" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="feedback"/>
+        <field name="rights">Classroom sample</field>
+        <field name="contract" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="start">2025-01-01</field>
+        <field name="end">2035-12-31</field>
+    </record>
+    <function model="bay.submission" name="action_submit" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_review" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_rights" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_accept" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_agreement" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_sign" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_prepare" eval="[[ref('film')]]"/>
+    <function model="bay.submission" name="action_publish" eval="[[ref('film')]]"/>
+    <record id="pending" model="bay.submission">
+        <field name="name">Demo / Signal Hill</field>
+        <field name="partner_id" ref="creator"/>
+        <field name="category">film</field>
+        <field name="kind">movie</field>
+        <field name="synopsis">A lighthouse keeper receives a letter dated tomorrow.</field>
+        <field name="language">Arabic</field>
+        <field name="minutes">5</field>
+        <field name="style">Illustrated</field>
+        <field name="consent">True</field>
+        <field name="filename">playback.mp4</field>
+        <field name="work" type="bytes" file="bingebay_demo/data/playback.mp4"/>
+        <field name="feedback"/>
+        <field name="rights">Classroom sample</field>
+        <field name="contract" type="bytes" file="bingebay_demo/data/sample.pdf"/>
+        <field name="start">2025-01-01</field>
+        <field name="end">2035-12-31</field>
+    </record>
+    <function model="bay.submission" name="action_submit" eval="[[ref('pending')]]"/>
+    <record id="sponsor" model="bay.sponsor">
+        <field name="name">Demo / Coast Studio</field>
+        <field name="partner_id" ref="creator"/>
+        <field name="public">True</field>
+        <field name="placement">Home partner</field>
+        <field name="start">2025-01-01</field>
+        <field name="end">2035-12-31</field>
+        <field name="amount">36500</field>
+    </record>
+    <function model="bay.sponsor" name="action_next" eval="[[ref('sponsor')]]"/>
+    <function model="bay.sponsor" name="action_next" eval="[[ref('sponsor')]]"/>
+    <function model="bay.sponsor" name="action_next" eval="[[ref('sponsor')]]"/>
+    <record id="expense" model="bay.expense">
+        <field name="name">Demo / Hosting quote</field>
+        <field name="category">hosting</field>
+        <field name="amount">120</field>
+    </record>
+</odoo>
