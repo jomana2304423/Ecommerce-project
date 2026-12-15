@@ -1,0 +1,9 @@
+/bay HTTP 200
+/bay/plans HTTP 200
+/bay/creators HTTP 200
+Explore the catalog
+No titles here yet
+Choose your plan
+For writers
+For filmmakers
+/bay/me anonymous HTTP 303

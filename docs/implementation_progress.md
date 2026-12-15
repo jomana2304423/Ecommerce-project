@@ -33,3 +33,33 @@
 - A complete for available workspace, B blocked on sudo, C–J implemented to varying degrees and runtime unverified, K partial, L documentation present with live evidence pending. Missing verification includes payment, live access controls, demo installation, upgrades, OWL, browser behavior and persistence. Additional gaps include automated end-to-end payment coverage, granular internal confidentiality, richer catalog ranking and partial refunds. No Phase 1 feedback or shipping approval supplied.
 - Current task is the local Git checkpoint. Next run ./bay audit interactively from ~/BingeBay, verify the existing database and mounts, then follow deployment.md starting with backup. If modules already installed use upgrade instead of install. Record actual logs and run testing.md in order. Do not restart development from scratch.
 - Git staging required elevated filesystem access. git diff --cached --check initially treated PDF offsets as text. Added .gitattributes for binary assets to preserve them. Checkpoint command uses git commit with a local Codex author and no push.
+
+## Live audit and deployment helper
+- User ran ./bay audit. PostgreSQL 16 healthy, ecom only application database, Odoo running on 8069/8072 with odoo20_odoo-data and instructor addons. BingeBay mount absent. sudo -n docker compose ps still requires interactive authentication in the agent session.
+- Changed bay and docs/deployment.md for sequential deploy with backup listing checks, module state detection, mount and URL checks. bash -n bay, git diff --check, python3 scripts/check.py and python3 scripts/test_policy.py passed (4 tests). Deployment itself unverified.
+- Next run ./bay deploy ecom from an interactive terminal. Capture output, confirm HTTP 200 and installation, then verify classroom fixtures, Odoo tests and persistence.
+
+## Suspended deployment
+- Host ps showed docker-compose PID 16178 in T state under bash ./bay deploy ecom during the initial SELECT. No deployment backup or Odoo stop had started. curl returned 404 for /bay.
+- bay now authenticates separately, uses bounded docker exec without stdin for the module lookup on odoo20-db-1, detaches terminal input for noninteractive operations and prints six milestones. bash -n bay and git diff --check passed. Live retry pending.
+- Next interrupt the old suspended query in the operator terminal, confirm it has exited, then retry ./bay deploy ecom once.
+
+## 2026-12-16 | Core installed and responding
+- User's ./bay deploy ecom output confirmed backup listings in ~/bay-backup.B3I9wk, db:5432, both custom addon paths, payment_demo and bingebay installed, and service restarted. First request reset (curl 56). No repeat deployment required.
+- Updated bay to retry transient startup failures, expose ./bay check without sudo and detach stdin on maintenance runs. bash -n bay, git diff --check, scripts/check.py, four policy tests and a simulated initial curl exit 56 followed by success passed.
+- ./bay check and curl verified all three public routes and page text. Root returned 200. Anonymous /bay/me returned 303. See docs/evidence/live-http.txt. Catalog explicitly empty. Container logs still require terminal sudo.
+- Next run ./bay demo ecom in the operator terminal to publish classroom data. Verify populated pages, then ./bay test ecom, checkout, permissions, dashboard and persistence. No restore or end-to-end payment verified yet.
+
+## 2026-12-16 | Demo installed, grid correction pending upgrade
+- User ran ./bay demo ecom. Odoo loaded bingebay_demo/data/demo.xml and restarted. ./bay check passed. Live HTML showed Coast Studio, four monthly/yearly offers and Orbit of Dust rent 15 / purchase 55. Home featured that movie but displayed the empty grid. Search and series pages also had no cards.
+- Replaced nested t-set with explicit QWeb call arguments in views/site.xml for catalog, library and saved titles. controllers.py now separates the page title from the title record. Added scripts/check_demo.py. It reproduced the live empty grid before upgrade. python3 scripts/check.py, bash -n bay and git diff --check passed. sudo -n still requires operator authentication.
+- Next run ./bay test ecom (includes -u bingebay), then ./bay check and python3 scripts/check_demo.py. Inspect any failure before proceeding to authenticated checkout and creator tests. Do not reinstall demo.
+
+## 2026-12-16 | Upgrade and catalog verified
+- Operator ran ./bay test ecom, ./bay check and python3 scripts/check_demo.py. Six Odoo tests passed, no errors. Seven cards, search, series, offers and plans passed after upgrade and restart. Recorded docs/evidence/upgrade.md.
+- Next extend payment and entitlement regression coverage. Docker still requires interactive sudo.
+
+## Commerce regression coverage
+- Extended custom_addons/bingebay/tests/test_bay.py with three transaction tests for rental expiry and isolation, queued renewal and catalog eligibility, and purchase deduplication, royalty and refund reversal. They call _deliver directly using ORM transactions. Browser callbacks remain untested.
+- Independently repeated ./bay check and python3 scripts/check_demo.py successfully. python3 scripts/check.py, python3 scripts/test_policy.py -v (4 passed) and git diff --check passed. New database tests pending.
+- Next run ./bay test ecom for the expanded nine-test suite. Then follow docs/testing.md steps 2–8 with separate accounts and Demo payment. Save results without credentials.

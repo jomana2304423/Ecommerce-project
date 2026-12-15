@@ -1,34 +1,102 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export BINGEBAY_ROOT="$(cd "$(dirname "$0")" && pwd)"
+check_site() {
+    local page code attempt
+    for page in bay bay/plans bay/creators; do
+        for attempt in {1..15}; do
+            if code=$(curl -sS --connect-timeout 3 --max-time 20 -o /dev/null -w '%{http_code}' "http://localhost:8069/$page"); then
+                case "$code" in
+                    200) echo "/$page HTTP 200"; break ;;
+                    502|503|504) ;;
+                    *) echo "/$page HTTP $code" >&2; return 1 ;;
+                esac
+            fi
+            if (( attempt == 15 )); then
+                echo "Odoo did not become ready. Check ./bay logs --tail=80 odoo" >&2
+                return 1
+            fi
+            echo "Waiting for Odoo ($attempt/15)..."
+            sleep 2
+        done
+    done
+}
+if [[ ${1:-} == check ]]; then
+    check_site
+    exit
+fi
 cd "${ODOO_ROOT:-$HOME/odoo}"
 paths=$(awk -F= '/^addons_path *=/{gsub(/ /,"",$2);print $2}' config/odoo.conf)
 test -n "$paths"
 export BAY_PATHS="$paths,/opt/odoo/bingebay_addons"
+deploy_compose() {
+    compose "$@" </dev/null
+}
 compose() {
     sudo BINGEBAY_ROOT="$BINGEBAY_ROOT" BAY_PATHS="$BAY_PATHS" docker compose -p odoo20 -f docker-compose.yml -f "$BINGEBAY_ROOT/config/compose.yml" "$@"
 }
+backup_data() {
+    umask 077
+    dir=$(mktemp -d "$HOME/bay-backup.XXXXXX")
+    echo "Saving database to $dir/database.dump"
+    compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$1"' _ "$1" > "$dir/database.dump" </dev/null
+    echo "Saving filestore to $dir/files.tar"
+    compose run -T --rm --no-deps --entrypoint tar odoo -C /var/lib/odoo -cf - filestore > "$dir/files.tar" </dev/null
+    echo "Checking both archives"
+    compose exec -T db pg_restore --list < "$dir/database.dump" >/dev/null
+    tar -tf "$dir/files.tar" > "$dir/files.list"
+    grep -q "^filestore/$1/" "$dir/files.list" || { echo "Expected filestore missing in $dir"; return 1; }
+    echo "Backup checked in $dir"
+}
+module_state() {
+    timeout -k 5s 30s sudo docker exec odoo20-db-1 sh -c 'PGCONNECT_TIMEOUT=8 PGOPTIONS="-c statement_timeout=15000" psql -w -XAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -c "SELECT state FROM ir_module_module WHERE name = \$\$bingebay\$\$"' _ "$1" </dev/null
+}
 case "${1:-ps}" in
+deploy)
+    db=${2:?Specify existing database}
+    [[ "$db" =~ ^[a-zA-Z0-9_]+$ ]]
+    echo "[1/6] Authenticating with sudo"
+    sudo -v
+    echo "[2/6] Checking BingeBay module state in $db"
+    state=$(module_state "$db")
+    case "$state" in
+        installed) mode=-u ;;
+        ""|uninstalled) mode=-i ;;
+        *) echo "Unexpected module state: $state"; exit 1 ;;
+    esac
+    echo "[3/6] Stopping the web service for backup"
+    deploy_compose stop odoo
+    trap 'compose start odoo' EXIT
+    backup_data "$db"
+    echo "[4/6] Running Odoo $mode bingebay"
+    deploy_compose run -T --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 --no-http --stop-after-init "$mode" bingebay
+    [[ $(module_state "$db") == installed ]] || { echo "Module installation unconfirmed"; exit 1; }
+    trap 'compose up -d --no-deps odoo' EXIT
+    echo "[5/6] Starting Odoo with the BingeBay mount"
+    deploy_compose up -d --no-deps odoo
+    trap - EXIT
+    echo "[6/6] Checking the mount and website"
+    deploy_compose exec -T odoo test -r /opt/odoo/bingebay_addons/bingebay/__manifest__.py
+    check_site
+    ;;
+
 install|demo|upgrade|test)
     db=${2:?Specify existing database}
     [[ "$db" =~ ^[a-zA-Z0-9_]+$ ]]
-    compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$1" -Atc "select count(*) from ir_module_module"' _ "$db"
+    sudo -v
+    module_state "$db"
     flags=(-u bingebay --no-http)
     if [[ $1 == install ]]; then flags=(-i bingebay --no-http); fi
     if [[ $1 == demo ]]; then flags=(-i bingebay_demo --no-http); fi
     if [[ $1 == test ]]; then flags=(-u bingebay --test-tags /bingebay); fi
-    compose stop odoo
+    deploy_compose stop odoo
     trap 'compose up -d --no-deps odoo' EXIT
-    compose run --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 --stop-after-init "${flags[@]}"
+    deploy_compose run -T --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 --stop-after-init "${flags[@]}"
     ;;
 backup)
-    umask 077
-    dir=$(mktemp -d "$HOME/bay-backup.XXXXXX")
     compose stop odoo
     trap 'compose start odoo' EXIT
-    compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$1"' _ "${2:?existing database}" > "$dir/database.dump"
-    compose run --rm --no-deps --entrypoint tar odoo -C /var/lib/odoo -cf - filestore > "$dir/files.tar"
-    echo "$dir"
+    backup_data "${2:?existing database}"
     ;;
 audit)
     compose ps -a

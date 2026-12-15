@@ -1,6 +1,6 @@
 # Phase 2 traceability
 
-Paths relative to custom_addons/bingebay. Each runtime demonstration is pending. Structural checks passed for both addons. Numbers refer to testing.md.
+Paths relative to custom_addons/bingebay. Core and demo installation, upgrade, six Odoo tests and populated public page checks passed (evidence/upgrade.md). Full demonstrations are pending. Structural checks passed for both addons. Numbers refer to testing.md.
 
 |Requirement|Marks|Implementation and evidence|Demonstration|
 |---|---:|---|---|

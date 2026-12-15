@@ -55,7 +55,7 @@
                         <button>Search</button>
                     </form>
                     <h2>Explore the catalog</h2>
-                    <t t-call="bingebay.cards"><t t-set="items" t-value="titles"/></t>
+                    <t t-call="bingebay.cards" items="titles"/>
                     <section class="bb-panel"><h2>One plan, more stories.</h2><a href="/bay/plans">Compare plans →</a></section>
                     <section class="bb-panel"><h2>Your work on screen.</h2><a href="/bay/creators">Submit a script or film →</a></section>
                     <h2 id="sponsors">Our partners</h2>
@@ -63,22 +63,22 @@
                     <a href="/contactus">Sponsor a production →</a>
                 </t>
                 <t t-if="page == 'detail'">
-                    <small t-field="title.kind"/><h1 t-out="title.name"/><p t-out="title.synopsis"/>
-                    <p><t t-out="title.language"/> · <span t-field="title.method"/> · <span t-field="title.origin"/></p>
-                    <form method="post" t-attf-action="/bay/save/{{title.id}}"><t t-call="bingebay.token"/>
+                    <small t-field="current_title.kind"/><h1 t-out="current_title.name"/><p t-out="current_title.synopsis"/>
+                    <p><t t-out="current_title.language"/> · <span t-field="current_title.method"/> · <span t-field="current_title.origin"/></p>
+                    <form method="post" t-attf-action="/bay/save/{{current_title.id}}"><t t-call="bingebay.token"/>
                         <button t-out="'Remove from watchlist' if saved else '+ Watchlist'"/>
                     </form>
                     <t t-if="allowed">
-                        <t t-if="title.kind in ['series','show']">
-                            <section t-foreach="title.seasons" t-as="season">
+                        <t t-if="current_title.kind in ['series','show']">
+                            <section t-foreach="current_title.seasons" t-as="season">
                                 <h2 t-out="season.name"/>
                                 <details t-foreach="season.episodes.filtered('published')" t-as="ep">
                                     <summary><t t-out="ep.number"/> · <t t-out="ep.name"/></summary>
-                                    <video controls="controls" preload="none" t-attf-src="/bay/media/{{title.id}}/{{ep.id}}"/>
+                                    <video controls="controls" preload="none" t-attf-src="/bay/media/{{current_title.id}}/{{ep.id}}"/>
                                 </details>
                             </section>
                         </t>
-                        <video t-else="" controls="controls" preload="metadata" t-attf-src="/bay/media/{{title.id}}/0"/>
+                        <video t-else="" controls="controls" preload="metadata" t-attf-src="/bay/media/{{current_title.id}}/0"/>
                     </t>
                     <h2>Viewing options</h2><t t-call="bingebay.offers"/><a href="/bay/plans">Explore memberships →</a>
                 </t>
@@ -116,8 +116,8 @@
                 <t t-if="page == 'me'">
                     <h1>My library</h1><a href="/my">Account and orders</a> · <a href="#works">Submissions</a> · <a href="#earnings">Earnings</a>
                     <form t-foreach="carts" t-as="cart" method="post" t-attf-action="/bay/resume/{{cart.id}}"><t t-call="bingebay.token"/><button>Resume cart <t t-out="cart.name"/></button></form>
-                    <t t-call="bingebay.cards"><t t-set="items" t-value="library"/></t>
-                    <h2 id="saved">Watchlist</h2><t t-call="bingebay.cards"><t t-set="items" t-value="saved"/></t>
+                    <t t-call="bingebay.cards" items="library"/>
+                    <h2 id="saved">Watchlist</h2><t t-call="bingebay.cards" items="saved"/>
                     <h2>Subscriptions, rentals and purchases</h2>
                     <section class="bb-panel" t-foreach="grants" t-as="g">
                         <strong t-out="g.line_id.product_id.name"/> · <span t-field="g.kind"/>

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import BinaryBytes
@@ -87,3 +87,100 @@ class TestBay(TransactionCase):
         model.create(dict(name='Test', category='hosting', amount=20, posted=True))
         after = dict(model.dashboard()['metrics'])
         self.assertAlmostEqual(before['Net income'] - after['Net income'], 20, delta=0.02)
+
+    def offer(self, kind, title):
+        product = self.env['product.product'].create({
+            'name': 'Test ' + kind, 'type': 'service', 'list_price': 100,
+            'is_published': True, 'invoice_policy': 'order',
+        })
+        values = {'kind': kind, 'product_id': product.id}
+        if kind in ('month', 'year'):
+            values['included'] = [Command.set(title.ids)]
+        else:
+            values['title_id'] = title.id
+        return self.env['bay.offer'].create(values)
+
+    def checkout(self, offer):
+        # Isolate delivery from provider requests and outgoing order emails.
+        order = self.env['sale.order'].create({
+            'partner_id': self.creator.id,
+            'order_line': [Command.create({
+                'product_id': offer.product_id.id, 'product_uom_qty': 1, 'price_unit': 100,
+            })],
+        })
+        order.action_confirm()
+        tx = self.env['payment.transaction'].create({
+            'provider_id': self.env.ref('payment.payment_provider_demo').id,
+            'payment_method_id': self.env.ref('payment_demo.payment_method_demo').id,
+            'operation': 'online_direct', 'partner_id': order.partner_id.id,
+            'amount': order.amount_total, 'currency_id': order.currency_id.id,
+            'sale_order_ids': [Command.set(order.ids)],
+        })
+        return order, tx
+
+    def deliver(self, order, tx):
+        passes = self.env['bay.pass'].sudo()
+        passes._deliver(order, tx)
+        return passes.search([('line_id.order_id', '=', order.id)])
+
+    def test_rental_access(self):
+        title = self.env['bay.title'].create(dict(name='Rental', synopsis='Test', published=True))
+        order, tx = self.checkout(self.offer('rent', title))
+        self.assertFalse(self.deliver(order, tx))
+        tx._set_done()
+        grant = self.deliver(order, tx)
+        self.assertEqual(grant.end - grant.start, timedelta(hours=48))
+        self.assertTrue(title._allowed(self.creator))
+        self.assertFalse(title._allowed(self.env.user.partner_id))
+        title.published = False
+        self.assertFalse(title._allowed(self.creator))
+        title.published = True
+        grant.write({'start': grant.start - timedelta(days=2), 'end': fields.Datetime.now()})
+        self.assertFalse(title._allowed(self.creator))
+
+    def test_plan_renewal(self):
+        titles = self.env['bay.title'].create([
+            dict(name=name, synopsis='Test', published=True) for name in ('Included', 'Excluded')
+        ])
+        plan = self.offer('month', titles[0])
+        order, tx = self.checkout(plan)
+        tx._set_done()
+        first = self.deliver(order, tx)
+        self.assertTrue(titles[0]._allowed(self.creator))
+        self.assertFalse(titles[1]._allowed(self.creator))
+        order, tx = self.checkout(plan)
+        tx._set_done()
+        second = self.deliver(order, tx)
+        self.assertTrue(second.renewal)
+        self.assertEqual(second.start, first.end)
+        self.assertNotIn(second, second._library(self.creator))
+
+    def test_purchase_royalty_and_refund(self):
+        film = self.submission(category='film', filename='sample.mp4',
+                               work=BinaryBytes(b'0000ftypisom'), partner_id=self.env['res.partner'].create(
+                                   {'name': 'Film maker'}).id, rights='Distribution', contract=self.pdf,
+                               start=self.today, end=self.today, rate=30)
+        film.action_submit()
+        film.action_review()
+        film.action_rights()
+        film.action_accept()
+        film.action_agreement()
+        film.action_sign()
+        film.action_prepare()
+        film.action_publish()
+        order, tx = self.checkout(self.offer('buy', film.titles))
+        tx._set_done()
+        grant = self.deliver(order, tx)
+        self.assertEqual(len(grant), 1)
+        self.assertFalse(grant.end)
+        self.assertEqual(self.deliver(order, tx), grant)
+        fee = self.env['bay.royalty'].search([('pass_id', '=', grant.id)])
+        self.assertEqual(len(fee), 1)
+        self.assertEqual(fee.partner_id, film.partner_id)
+        self.assertEqual(fee.amount, order.company_id.currency_id.round(grant.revenue * .30))
+        refund = tx._create_child_transaction(tx.amount, is_refund=True)
+        refund._set_done()
+        self.deliver(order, refund)
+        self.assertTrue(fee.reversed)
+        self.assertTrue(grant.revoked)
+        self.assertFalse(film.titles._allowed(self.creator))

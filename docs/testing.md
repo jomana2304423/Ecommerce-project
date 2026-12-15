@@ -1,6 +1,6 @@
 # Runtime tests and evidence checklist
 
-No live BingeBay acceptance runs recorded. Capture screenshots under docs/evidence with the test number and date. Redact personal data, tokens and credentials. Use classroom accounts A and B plus a separate staff reviewer. Disable outgoing email delivery and use only Demo payment in test mode.
+Public page smoke checks passed (evidence/live-http.txt). Full acceptance runs are pending. Capture screenshots under docs/evidence with the test number and date. Redact personal data, tokens and credentials. Use classroom accounts A and B plus a separate staff reviewer. Disable outgoing email delivery and use only Demo payment in test mode.
 
 1. Follow deployment.md. Save audit output, install log, effective addons path and the default website branding. Confirm both modules installed after optional sample setup. Run ./bay test ecom and save the summary. Check console and server logs for errors.
 2. Open /bay on mobile and desktop. Inspect favicon, home, Originals and CSS. Search Orbit, filter genre, open details, save, reload /bay/me and remove. Add a rental, verify quantity and total, remove and add again. Capture cart and checkout.
@@ -10,3 +10,5 @@ No live BingeBay acceptance runs recorded. Capture screenshots under docs/eviden
 6. Capture sponsor approval, activation, public placement and hiding. Post a hosting expense and compare net income with financial_model.md.
 7. Leave a signed-in website cart past the configured delay plus the 15-minute tracking interval. Check Dashboard counts. Use /bay/me Resume cart and pay. Refresh for the same date range. Confirm one recovered order, revenue and recovered count divided by captured count. Compare top product units with paid lines. Check empty period, invalid dates, browser console and finance restrictions.
 8. Record a new submission reference and download its sample file as staff. Run ./bay restart odoo and check both. Run ./bay upgrade ecom and repeat. Compare checksums and counts. Verify no duplicate menus or fixtures.
+
+After classroom installation and each upgrade, run `./bay check && python3 scripts/check_demo.py`. The second command checks rendered cards, exact movie search, series filtering, offers and plans. It requires the original classroom title and plan names.

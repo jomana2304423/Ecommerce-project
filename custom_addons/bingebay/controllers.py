@@ -43,7 +43,7 @@ class Bay(http.Controller):
     def title(self, ident, **kw):
         title = self._title(ident)
         user = self.env.user
-        return self._render('detail', title=title, offers=title.offers.filtered(lambda offer: offer._sellable()),
+        return self._render('detail', title=title.name, current_title=title, offers=title.offers.filtered(lambda offer: offer._sellable()),
                             saved=not user._is_public() and title in self._mine('favorite').title_id,
                             allowed=not user._is_public() and title._allowed(user.partner_id))
 
