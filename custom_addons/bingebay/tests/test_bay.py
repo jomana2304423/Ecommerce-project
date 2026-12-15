@@ -118,6 +118,12 @@ class TestBay(TransactionCase):
         })
         return order, tx
 
+    def complete_demo_payment(self, tx):
+        # TransactionCase rolls back synthetic Demo payments and refunds.
+        self.assertEqual(tx.provider_code, 'demo')
+        tx.with_context(payment_safe_write=True)._set_done()
+        self.assertEqual(tx.state, 'done')
+
     def deliver(self, order, tx):
         passes = self.env['bay.pass'].sudo()
         passes._deliver(order, tx)
@@ -127,7 +133,7 @@ class TestBay(TransactionCase):
         title = self.env['bay.title'].create(dict(name='Rental', synopsis='Test', published=True))
         order, tx = self.checkout(self.offer('rent', title))
         self.assertFalse(self.deliver(order, tx))
-        tx._set_done()
+        self.complete_demo_payment(tx)
         grant = self.deliver(order, tx)
         self.assertEqual(grant.end - grant.start, timedelta(hours=48))
         self.assertTrue(title._allowed(self.creator))
@@ -144,12 +150,12 @@ class TestBay(TransactionCase):
         ])
         plan = self.offer('month', titles[0])
         order, tx = self.checkout(plan)
-        tx._set_done()
+        self.complete_demo_payment(tx)
         first = self.deliver(order, tx)
         self.assertTrue(titles[0]._allowed(self.creator))
         self.assertFalse(titles[1]._allowed(self.creator))
         order, tx = self.checkout(plan)
-        tx._set_done()
+        self.complete_demo_payment(tx)
         second = self.deliver(order, tx)
         self.assertTrue(second.renewal)
         self.assertEqual(second.start, first.end)
@@ -169,7 +175,7 @@ class TestBay(TransactionCase):
         film.action_prepare()
         film.action_publish()
         order, tx = self.checkout(self.offer('buy', film.titles))
-        tx._set_done()
+        self.complete_demo_payment(tx)
         grant = self.deliver(order, tx)
         self.assertEqual(len(grant), 1)
         self.assertFalse(grant.end)
@@ -179,7 +185,7 @@ class TestBay(TransactionCase):
         self.assertEqual(fee.partner_id, film.partner_id)
         self.assertEqual(fee.amount, order.company_id.currency_id.round(grant.revenue * .30))
         refund = tx._create_child_transaction(tx.amount, is_refund=True)
-        refund._set_done()
+        self.complete_demo_payment(refund)
         self.deliver(order, refund)
         self.assertTrue(fee.reversed)
         self.assertTrue(grant.revoked)

@@ -63,3 +63,8 @@
 - Extended custom_addons/bingebay/tests/test_bay.py with three transaction tests for rental expiry and isolation, queued renewal and catalog eligibility, and purchase deduplication, royalty and refund reversal. They call _deliver directly using ORM transactions. Browser callbacks remain untested.
 - Independently repeated ./bay check and python3 scripts/check_demo.py successfully. python3 scripts/check.py, python3 scripts/test_policy.py -v (4 passed) and git diff --check passed. New database tests pending.
 - Next run ./bay test ecom for the expanded nine-test suite. Then follow docs/testing.md steps 2–8 with separate accounts and Demo payment. Save results without credentials.
+
+## 2026-12-16 | Demo transaction setup correction
+- Operator's ./bay test ecom ran nine tests. Six passed. Renewal, rental and purchase/refund errored on Odoo's direct transaction write guard before delivery assertions.
+- Compared addons/payment/tests/test_payment_transaction.py with our test_bay.py. Added complete_demo_payment for all five simulated transitions, including refund. The helper verifies Demo provider and scopes payment_safe_write to _set_done in TransactionCase. Production code unchanged.
+- python3 scripts/check.py, python3 scripts/test_policy.py -v (4 passed) and git diff --check passed. sudo -n docker ps requires interactive authentication. Next rerun ./bay test ecom and inspect the nine-test result before declaring commerce verified.
