@@ -25,7 +25,7 @@ class Bay(http.Controller):
         values.update(kinds=KINDS, page=page, money=self.env.company.currency_id.name)
         return request.render('bingebay.site', values)
 
-    @http.route(['/bay', '/bay/<path:rest>'], auth='public', website=True,
+    @http.route(['/bay', '/bay/<path:rest>', '/bingebay', '/bingebay/<path:rest>'], auth='public', website=True,
                 methods=['GET'], sitemap=False)
     def legacy_url(self, rest='', **kwargs):
         """Keep existing bookmarks and query strings working."""
@@ -111,8 +111,7 @@ class Bay(http.Controller):
         grant.canceled = True
         return request.redirect('/BingeBay/me')
 
-    @http.route('/BingeBay/media/<int:ident>/<int:episode>', auth='user', website=True)
-    def media(self, ident, episode, **kw):
+    def _playable(self, ident, episode):
         title = self._title(ident)
         if not title._allowed(self.env.user.partner_id):
             raise NotFound()
@@ -123,6 +122,26 @@ class Bay(http.Controller):
             raise NotFound()
         if not item or not item.with_context(bin_size=True).media:
             raise NotFound()
+        return item
+
+    @http.route('/BingeBay/playing/<int:ident>/<int:episode>', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def playing(self, ident, episode, **kw):
+        self._playable(ident, episode)
+        partner = self.env.user.partner_id
+        plays = self.env['bay.play'].sudo()
+        recent = plays.search_count([
+            ('partner_id', '=', partner.id), ('title_id', '=', ident),
+            ('episode_id', '=', episode or False),
+            ('create_date', '>=', fields.Datetime.subtract(fields.Datetime.now(), minutes=5)),
+        ], limit=1)
+        if not recent:
+            plays.create({'partner_id': partner.id, 'title_id': ident, 'episode_id': episode or False})
+        return request.make_response('', status=204)
+
+    @http.route('/BingeBay/media/<int:ident>/<int:episode>', auth='user', website=True)
+    def media(self, ident, episode, **kw):
+        item = self._playable(ident, episode)
         stream = self.env['ir.binary'].sudo()._get_stream_from(item, 'media', filename='video.mp4', mimetype='video/mp4')
         response = stream.get_response(as_attachment=False)
         response.headers['Cache-Control'] = 'private, no-store'
@@ -132,40 +151,77 @@ class Bay(http.Controller):
     def hub(self, **kw):
         return self._render('hub')
 
-    @http.route('/BingeBay/submit/<string:category>', auth='user', website=True, methods=['GET', 'POST'])
-    def submit(self, category, revision='0', **post):
-        if category not in ('script', 'film') or not revision.isdigit():
+    @http.route('/BingeBay/submit/script', auth='user', website=True,
+                methods=['GET', 'POST'], sitemap=False)
+    def submit_script(self, **kw):
+        return self._submission_form('script')
+
+    @http.route('/BingeBay/submit/film', auth='user', website=True,
+                methods=['GET', 'POST'], sitemap=False)
+    def submit_film(self, **kw):
+        return self._submission_form('film')
+
+    def _submission_form(self, category):
+        # New submissions have no revision. Only a supplied ID requires an owner lookup.
+        incoming = request.httprequest
+        source = incoming.form if incoming.method == 'POST' else incoming.args
+        revision = source.get('revision') or '0'
+        if len(revision) > 10 or not revision.isascii() or not revision.isdecimal():
             raise NotFound()
-        prior = self._mine('submission').filtered(lambda s: s.id == int(revision) and
-                                                 s.category == category and s.state == 'revision')
-        if int(revision) and not prior:
+        revision_id = int(revision)
+        if revision_id > 2147483647:
             raise NotFound()
+        partner = self.env.user.partner_id
+        submissions = self.env['bay.submission'].sudo()
+        prior = submissions.browse()
+        if revision_id:
+            prior = submissions.search([
+                ('id', '=', revision_id), ('partner_id', '=', partner.id),
+                ('category', '=', category), ('state', '=', 'revision'),
+            ], limit=1)
+            if not prior:
+                raise NotFound()
+
+        keys = ('name', 'kind', 'genre', 'synopsis', 'language', 'portfolio',
+                'minutes', 'seasons', 'episodes', 'style', 'vision', 'territories')
+        values = {key: (prior[key] or '') if prior else '' for key in keys}
         error = ''
         if request.httprequest.method == 'POST':
+            # Use only submitted form fields. Never accept ownership or review fields.
+            form = request.httprequest.form
+            values = {key: form.get(key, '').strip()[:5000] for key in keys}
+            upload = request.httprequest.files.get('work')
             try:
-                upload = request.httprequest.files.get('work')
-                if not upload or post.get('kind') not in dict(KINDS) or not post.get('consent'):
+                if not upload or values['kind'] not in dict(KINDS) or not form.get('consent'):
                     raise ValidationError('Select a format, attach your work and confirm your permission.')
-                vals = {k: (post.get(k) or '').strip()[:5000] for k in
-                        ('name', 'kind', 'genre', 'synopsis', 'language', 'style', 'vision', 'territories', 'portfolio')}
-                if not all(vals[k] for k in ('name', 'language', 'synopsis')):
+                if not all(values[key] for key in ('name', 'language', 'synopsis')):
                     raise ValidationError('Enter a title, language and synopsis.')
-                vals.update({k: int(post.get(k) or 0) for k in ('minutes', 'seasons', 'episodes')})
-                if any(not 0 <= vals[k] <= 100000 for k in ('minutes', 'seasons', 'episodes')):
-                    raise ValueError()
-                vals.update(filename=secure_filename(upload.filename) or 'work', consent=True,
-                            work=BinaryBytes(upload.read((8 if category == 'script' else 40) * 1024**2 + 1)))
-                if not vals['work']:
-                    raise ValidationError('File is empty.')
+                vals = dict(values)
+                for key in ('minutes', 'seasons', 'episodes'):
+                    vals[key] = int(values[key] or 0)
+                    if not 0 <= vals[key] <= 100000:
+                        raise ValueError()
+                if vals['kind'] in ('series', 'show') and min(vals['seasons'], vals['episodes']) < 1:
+                    raise ValidationError('Enter the number of seasons and episodes.')
+                limit = (8 if category == 'script' else 40) * 1024**2
+                data = upload.read(limit + 1)
+                if not data or len(data) > limit:
+                    raise ValidationError('Choose a non-empty file within the displayed size limit.')
+                filename = secure_filename(upload.filename)
+                extension = '.pdf' if category == 'script' else '.mp4'
+                # Preserve the extension when sanitizing a non-Latin filename.
+                if upload.filename.lower().endswith(extension) and not filename.lower().endswith(extension):
+                    filename = 'submission' + extension
+                vals.update(filename=filename, consent=True, work=BinaryBytes(data))
                 with self.env.cr.savepoint():
                     if prior:
                         prior.write(vals)
                         row = prior
                     else:
-                        row = self.env['bay.submission'].sudo().create(dict(vals, category=category,
-                            partner_id=self.env.user.partner_id.id))
+                        row = submissions.create(dict(vals, category=category, partner_id=partner.id))
                     row.action_submit()
                 return request.redirect('/BingeBay/me#works')
             except (ValidationError, ValueError) as exc:
                 error = str(exc) if isinstance(exc, ValidationError) else 'Check numeric fields.'
-        return self._render('submit', category=category, prior=prior, error=error)
+        return self._render('submit', work_type=category, revision_id=revision_id,
+                            submission_values=values, submission_error=error)

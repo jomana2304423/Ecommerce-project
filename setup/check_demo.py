@@ -1,57 +1,96 @@
-"""Read-only classroom checks. Run after installing bingebay_demo."""
+"""Sequential read-only checks for the classroom site, without a login cookie."""
+import json
 import re
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 from urllib.parse import urlsplit
-from urllib.request import urlopen
 
-def page(path):
-    with urlopen('http://localhost:8069/BingeBay' + path, timeout=20) as response:
-        return response.read().decode()
+failures = []
 
-def cards(path):
-    html = page(path)
-    ids = re.findall(r'<a (?=[^>]*class="bb-card")[^>]*href="/BingeBay/title/(\d+)"', html)
-    if not ids or 'No titles here yet' in html:
-        raise SystemExit(f'FAIL /BingeBay{path} returned no catalog cards')
-    print(f'/BingeBay{path} displayed {len(ids)} cards')
-    return ids
 
-catalog = cards('')
-orbit = cards('?q=Orbit%20of%20Dust')
-assert len(orbit) == 1 and orbit[0] in catalog
-assert set(cards('?kind=series')) <= set(catalog)
-detail = page('/title/' + orbit[0])
-assert 'Orbit of Dust / rent' in detail and 'Orbit of Dust / buy' in detail
-assert '/BingeBay/media/' not in detail
-plans = page('/plans')
+def check(ok, message):
+    if not ok:
+        failures.append(message)
+        print('FAIL', message)
+
+
+def page(path, redirect=None, codes=(200,)):
+    client = HTTPConnection('localhost', 8069, timeout=20)
+    try:
+        client.request('GET', path)
+        response = client.getresponse()
+        target = urlsplit(response.getheader('Location', ''))
+        result = f'{path} HTTP {response.status}'
+        if redirect:
+            result += ' → ' + target.path
+        ok = response.status in codes
+        if redirect:
+            ok = ok and target.path == urlsplit(redirect).path
+            if 301 in codes:
+                ok = ok and target.query == urlsplit(redirect).query
+        check(ok, result + ' expected ' + (redirect or '200'))
+        if ok:
+            print(result)
+        if ok and not redirect:
+            return response.read().decode()
+    except (OSError, HTTPException, UnicodeError) as exc:
+        check(False, f'{path}: {exc}')
+    finally:
+        client.close()
+    return ''
+
+
+def cards(body):
+    return re.findall(r'<a (?=[^>]*class="bb-card")[^>]*href="/BingeBay/title/(\d+)"', body)
+
+
+try:
+    health = json.loads(page('/web/health?db_server_status=1'))
+    check(health.get('status') == 'pass' and health.get('db_server_status'), 'PostgreSQL health')
+except ValueError:
+    check(False, 'Invalid Odoo health response')
+
+for path in ('/', '/shop', '/shop/cart', '/contactus', '/web/login', '/web/signup'):
+    page(path)
+page('/shop/checkout', '/shop', (302, 303))
+
+home = page('/BingeBay')
+catalog = set(cards(home))
+check(catalog, 'Empty catalog')
+orbit = cards(page('/BingeBay?q=Orbit%20of%20Dust'))
+check(len(orbit) == 1 and orbit[0] in catalog, 'Orbit of Dust search')
+for kind in ('movie', 'series', 'show', 'short', 'original', 'documentary', 'animation', 'cartoon'):
+    found = cards(page('/BingeBay?kind=' + kind))
+    check(set(found) <= catalog and (kind != 'series' or found), 'Filter ' + kind)
+for genre in sorted(set(re.findall(r'<option[^>]*value="(\d+)"', home))):
+    page('/BingeBay?genre=' + genre)
+for ident in sorted(catalog):
+    path = '/BingeBay/title/' + ident
+    detail = page(path)
+    check('/BingeBay/media/' not in detail, 'Guest player exposed on ' + path)
+    check('/web/login?redirect=' + path in detail, 'Missing guest sign-in on ' + path)
+    if ident in orbit:
+        for kind in ('rent', 'buy'):
+            check('Orbit of Dust / ' + kind in detail, 'Missing offer ' + kind)
+plans = page('/BingeBay/plans')
+check('/web/login?redirect=/BingeBay/plans' in plans, 'Missing plans sign-in')
 for tier in ('Discovery', 'All Access'):
     for cycle in ('month', 'year'):
-        assert f'{tier} / {cycle}' in plans
-print('Movie offers, anonymous player visibility and four plans checked')
+        check(f'{tier} / {cycle}' in plans, f'Missing {tier} / {cycle}')
+hub = page('/BingeBay/creators')
+for kind in ('script', 'film'):
+    check('/BingeBay/submit/' + kind in hub, 'Missing Creator Hub link ' + kind)
 
-# Inspect the initial response without following redirects or reading media.
+sample = orbit[0] if orbit else '1'
+for path in ('/my', '/BingeBay/me', '/BingeBay/submit/script', '/BingeBay/submit/film',
+             '/BingeBay/media/' + sample + '/0', '/admin', '/admin/', '/admin?tab=users',
+             '/admin/users/1', '/admin/review/1', '/admin/review/1/file'):
+    page(path, '/web/login', (302, 303))
+for prefix in ('/bay', '/bingebay'):
+    for suffix in ('', '?kind=series', '/title/' + sample, '/plans', '/creators',
+                   '/submit/script', '/submit/film', '/me'):
+        page(prefix + suffix, '/BingeBay' + suffix, (301,))
+page('/BingeBay/', '/BingeBay', (301,))
 
-for path in ('/me', '/submit/script', '/submit/film', '/media/' + orbit[0] + '/0'):
-    client = HTTPConnection('localhost', 8069, timeout=20)
-    try:
-        client.request('GET', '/BingeBay' + path)
-        response = client.getresponse()
-        target = urlsplit(response.getheader('Location', ''))
-        if response.status not in (302, 303) or target.path != '/web/login':
-            raise SystemExit(f'FAIL /BingeBay{path} expected login redirect, got {response.status} {target.path}')
-        print(f'/BingeBay{path} anonymous HTTP {response.status} to login')
-    finally:
-        client.close()
-
-# Old bookmarks must keep their destination and query after the URL change.
-for suffix in ('?kind=series', '/title/' + orbit[0]):
-    client = HTTPConnection('localhost', 8069, timeout=20)
-    try:
-        client.request('GET', '/bay' + suffix)
-        response = client.getresponse()
-        target = urlsplit(response.getheader('Location', ''))
-        expected = urlsplit('/BingeBay' + suffix)
-        assert response.status == 301 and (target.path, target.query) == (expected.path, expected.query)
-    finally:
-        client.close()
-print('Legacy catalog and title redirects checked')
+if failures:
+    raise SystemExit(f'{len(failures)} checks failed. See FAIL lines above.')
+print(f'Public routes, {len(catalog)} titles, login gates, redirects and database health passed.')

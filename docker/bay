@@ -56,7 +56,7 @@ module_state() {
     timeout -k 5s 30s sudo docker exec odoo20-db-1 sh -c 'PGCONNECT_TIMEOUT=8 PGOPTIONS="-c statement_timeout=15000" psql -w -XAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -c "SELECT state FROM ir_module_module WHERE name = \$\$bingebay\$\$"' _ "$1" </dev/null
 }
 case "${1:-ps}" in
-deploy)
+deploy|verify)
     db=${2:?Specify existing database}
     [[ "$db" =~ ^[a-zA-Z0-9_]+$ ]]
     echo "[1/6] Authenticating with sudo"
@@ -72,16 +72,28 @@ deploy)
     deploy_compose stop odoo
     trap 'compose start odoo' EXIT
     backup_data "$db"
-    echo "[4/6] Running Odoo $mode bingebay"
-    deploy_compose run -T --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 --no-http --stop-after-init "$mode" bingebay
+    flags=(--no-http)
+    if [[ "$1" == verify ]]; then
+        flags=(--test-tags /bingebay)
+    fi
+    echo "[4/6] Running Odoo $mode bingebay ${flags[*]}"
+    deploy_compose run -T --rm --no-deps odoo -d "$db" --addons-path="$BAY_PATHS" --workers=0 --max-cron-threads=0 "${flags[@]}" --stop-after-init "$mode" bingebay
     [[ $(module_state "$db") == installed ]] || { echo "Module installation unconfirmed"; exit 1; }
     trap 'compose up -d --no-deps odoo' EXIT
     echo "[5/6] Starting Odoo with the BingeBay mount"
     deploy_compose up -d --no-deps odoo
     trap - EXIT
     echo "[6/6] Checking the mount and website"
-    deploy_compose exec -T odoo test -r /opt/odoo/custom_addons/bingebay/__manifest__.py
+    for file in __init__.py controllers.py admin.py views/site.xml views/admin.xml; do
+        local_hash=$(sha256sum "custom_addons/bingebay/$file" | cut -d' ' -f1)
+        live_hash=$(deploy_compose exec -T odoo sha256sum "/opt/odoo/custom_addons/bingebay/$file" | cut -d' ' -f1)
+        [[ "$local_hash" == "$live_hash" ]] || { echo "Incorrect addon mount for $file"; exit 1; }
+    done
+    echo "Admin and submission files match the local project"
     check_site
+    if [[ "$1" == verify ]]; then
+        python3 -B setup/check_demo.py
+    fi
     ;;
 
 install|demo|upgrade|test)

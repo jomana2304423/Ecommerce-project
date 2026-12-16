@@ -16,15 +16,19 @@
     </template>
     <template id="offers">
         <div class="bb-offers">
-            <form t-foreach="offers" t-as="deal" method="post" t-attf-action="/BingeBay/cart/{{deal.id}}">
-                <t t-call="bingebay.token"/>
+            <article t-foreach="offers" t-as="deal">
                 <small t-field="deal.kind"/>
                 <h3 t-out="deal.product_id.name"/>
                 <p t-if="deal.kind == 'rent'"><t t-out="deal.hours"/> hours from payment</p>
                 <p t-if="deal.benefits" t-out="deal.benefits"/>
                 <p t-if="deal.included" t-out="', '.join([item.name for item in deal.included if item._available()])"/>
-                <button>Add to cart · <t t-out="request.pricelist._get_product_price(deal.product_id, 1)" t-options="{'widget':'monetary','display_currency':request.pricelist.currency_id}"/></button>
-            </form>
+                <t t-set="price" t-value="request.pricelist._get_product_price(deal.product_id, 1)"/>
+                <p t-out="price" t-options="{'widget':'monetary','display_currency':request.pricelist.currency_id}"/>
+                <a t-if="request.env.user._is_public()" class="bb-cta" t-attf-href="/web/login?redirect={{return_path}}">Sign in to add to cart</a>
+                <form t-else="" method="post" t-attf-action="/BingeBay/cart/{{deal.id}}">
+                    <t t-call="bingebay.token"/><button>Add to cart</button>
+                </form>
+            </article>
         </div>
     </template>
     <template id="site" name="BingeBay">
@@ -36,6 +40,7 @@
                     <a href="/BingeBay?kind=show">Shows</a><a href="/BingeBay?kind=short">Short films</a>
                     <a href="/BingeBay?kind=original">Originals</a><a href="/BingeBay/plans">Plans</a>
                     <a href="/BingeBay/creators">Creator Hub</a><a href="/BingeBay/me">My library</a>
+                    <a t-if="request.env.user.has_group('bingebay.group_admin')" href="/admin">Admin</a>
                     <a href="/BingeBay/me#saved">Watchlist</a><a href="/shop/cart">Cart</a>
                 </nav>
                 <t t-if="page == 'catalog'">
@@ -65,50 +70,55 @@
                 <t t-if="page == 'detail'">
                     <small t-field="current_title.kind"/><h1 t-out="current_title.name"/><p t-out="current_title.synopsis"/>
                     <p><t t-out="current_title.language"/> · <span t-field="current_title.method"/> · <span t-field="current_title.origin"/></p>
-                    <form method="post" t-attf-action="/BingeBay/save/{{current_title.id}}"><t t-call="bingebay.token"/>
+                    <a t-if="request.env.user._is_public()" class="bb-cta" t-attf-href="/web/login?redirect=/BingeBay/title/{{current_title.id}}">Sign in to save</a>
+                    <form t-else="" method="post" t-attf-action="/BingeBay/save/{{current_title.id}}"><t t-call="bingebay.token"/>
                         <button t-out="'Remove from watchlist' if saved else '+ Watchlist'"/>
                     </form>
                     <t t-if="allowed">
+                        <p>Playback starts are recorded in your account history and visible to BingeBay administrators.</p>
                         <t t-if="current_title.kind in ['series','show']">
                             <section t-foreach="current_title.seasons" t-as="season">
                                 <h2 t-out="season.name"/>
                                 <details t-foreach="season.episodes.filtered('published')" t-as="ep">
                                     <summary><t t-out="ep.number"/> · <t t-out="ep.name"/></summary>
-                                    <video controls="controls" preload="none" t-attf-src="/BingeBay/media/{{current_title.id}}/{{ep.id}}"/>
+                                    <video t-if="ep.with_context(bin_size=True).media" controls="controls" preload="none" t-attf-src="/BingeBay/media/{{current_title.id}}/{{ep.id}}"/>
+                                    <p t-else="">This episode is not available for playback yet.</p>
                                 </details>
                             </section>
                         </t>
-                        <video t-else="" controls="controls" preload="metadata" t-attf-src="/BingeBay/media/{{current_title.id}}/0"/>
+                        <video t-elif="current_title.with_context(bin_size=True).media" controls="controls" preload="metadata" t-attf-src="/BingeBay/media/{{current_title.id}}/0"/>
+                        <p t-else="">This title is not available for playback yet.</p>
                     </t>
-                    <h2>Viewing options</h2><t t-call="bingebay.offers"/><a href="/BingeBay/plans">Explore memberships →</a>
+                    <h2>Viewing options</h2><t t-call="bingebay.offers" return_path="'/BingeBay/title/%s' % current_title.id"/><a href="/BingeBay/plans">Explore memberships →</a>
                 </t>
-                <t t-if="page == 'plans'"><h1>Choose your plan</h1><p>Pay once per term. Renew manually. No automatic charges.</p><t t-call="bingebay.offers"/></t>
+                <t t-if="page == 'plans'"><h1>Choose your plan</h1><p>Pay once per term. Renew manually. No automatic charges.</p><t t-call="bingebay.offers" return_path="'/BingeBay/plans'"/></t>
                 <t t-if="page == 'hub'">
                     <small>Creator Hub</small><h1>From page to screen.</h1>
+                    <p t-if="request.env.user._is_public()">Sign in to submit your work privately. After signing in you’ll return to the form you chose.</p>
                     <section class="bb-panel"><h2>For writers</h2><p>Pitch an original script for AI production. Our team reviews your vision and negotiates rights before production. No submission fee.</p><a class="bb-cta" href="/BingeBay/submit/script">Submit a script</a></section>
                     <section class="bb-panel"><h2>For filmmakers</h2><p>Send a finished work for distribution review. Traditional, mixed and AI productions are welcome.</p><a class="bb-cta" href="/BingeBay/submit/film">Submit a film</a></section>
                     <a href="/BingeBay/me#works">Track your work →</a>
                 </t>
                 <t t-if="page == 'submit'">
-                    <h1>Submit a <t t-out="category"/></h1>
-                    <p t-if="error" role="alert" t-out="error"/>
-                    <form method="post" class="bb-work" enctype="multipart/form-data" t-attf-action="/BingeBay/submit/{{category}}">
-                        <t t-call="bingebay.token"/><input type="hidden" name="revision" t-att-value="prior.id or 0"/>
-                        <label>Title<input name="name" required="required" t-att-value="prior.name"/></label>
-                        <label>Format<select name="kind"><option t-foreach="kinds" t-as="k" t-att-selected="prior.kind == k[0]" t-att-value="k[0]" t-out="k[1]"/></select></label>
-                        <label>Genre<input name="genre" t-att-value="prior.genre"/></label>
-                        <label>Language<input name="language" required="required" t-att-value="prior.language"/></label>
-                        <label>Minutes per film or episode<input type="number" name="minutes" min="1" required="required" t-att-value="prior.minutes or 1"/></label>
-                        <label class="bb-series">Seasons<input name="seasons" type="number" min="0" t-att-value="prior.seasons"/></label>
-                        <label class="bb-series">Episodes<input name="episodes" type="number" min="0" t-att-value="prior.episodes"/></label>
-                        <label>Portfolio<input name="portfolio" t-att-value="prior.portfolio"/></label>
-                        <label>Synopsis<textarea name="synopsis" required="required" t-out="prior.synopsis or ''"/></label>
-                        <t t-if="category == 'script'">
-                            <label>Desired AI visual style<input name="style" required="required" t-att-value="prior.style"/></label>
-                            <label>Voice, characters and support needed<textarea name="vision" t-out="prior.vision or ''"/></label>
+                    <h1>Submit a <t t-out="work_type"/></h1>
+                    <p t-if="submission_error" role="alert"><t t-out="submission_error"/> Please select the attachment again and confirm your permission.</p>
+                    <form method="post" class="bb-work" enctype="multipart/form-data" t-attf-action="/BingeBay/submit/{{work_type}}">
+                        <t t-call="bingebay.token"/><input type="hidden" name="revision" t-att-value="str(revision_id)"/>
+                        <label>Title<input name="name" required="required" t-att-value="submission_values['name']"/></label>
+                        <label>Format<select name="kind"><option t-foreach="kinds" t-as="k" t-att-selected="submission_values['kind'] == k[0]" t-att-value="k[0]" t-out="k[1]"/></select></label>
+                        <label>Genre<input name="genre" t-att-value="submission_values['genre']"/></label>
+                        <label>Language<input name="language" required="required" t-att-value="submission_values['language']"/></label>
+                        <label>Minutes per film or episode<input type="number" name="minutes" min="1" required="required" t-att-value="submission_values['minutes'] or 1"/></label>
+                        <label class="bb-series">Seasons<input name="seasons" type="number" min="0" t-att-value="submission_values['seasons']"/></label>
+                        <label class="bb-series">Episodes<input name="episodes" type="number" min="0" t-att-value="submission_values['episodes']"/></label>
+                        <label>Portfolio<input name="portfolio" t-att-value="submission_values['portfolio']"/></label>
+                        <label>Synopsis<textarea name="synopsis" required="required" t-out="submission_values['synopsis'] or ''"/></label>
+                        <t t-if="work_type == 'script'">
+                            <label>Desired AI visual style<input name="style" required="required" t-att-value="submission_values['style']"/></label>
+                            <label>Voice, characters and support needed<textarea name="vision" t-out="submission_values['vision'] or ''"/></label>
                         </t>
-                        <label t-else="">Distribution territories<input name="territories" t-att-value="prior.territories"/></label>
-                        <label><t t-out="'PDF · 8 MiB maximum' if category == 'script' else 'MP4 · 40 MiB maximum'"/><input type="file" name="work" required="required" t-att-accept="'.pdf' if category == 'script' else '.mp4'"/></label>
+                        <label t-else="">Distribution territories<input name="territories" t-att-value="submission_values['territories']"/></label>
+                        <label><t t-out="'PDF · 8 MiB maximum' if work_type == 'script' else 'MP4 · 40 MiB maximum'"/><input type="file" name="work" required="required" t-att-accept="'.pdf' if work_type == 'script' else '.mp4'"/></label>
                         <label><input name="consent" type="checkbox" required="required"/> I own or control the necessary rights and authorize private review. Copyright stays with its owner.</label>
                         <button>Send for review</button>
                     </form>

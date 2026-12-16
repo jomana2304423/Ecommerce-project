@@ -12,6 +12,8 @@ class ViewingPass(models.Model):
 
     partner_id = fields.Many2one('res.partner', required=True, index=True, ondelete='restrict')
     line_id = fields.Many2one('sale.order.line', required=True, ondelete='restrict')
+    order_name = fields.Char(related="line_id.order_id.name")
+    offer_name = fields.Char(related="line_id.product_id.name")
     transaction_id = fields.Many2one('payment.transaction', required=True, ondelete='restrict')
     kind = fields.Selection(OFFERS, required=True)
     title_id = fields.Many2one('bay.title', ondelete='restrict')

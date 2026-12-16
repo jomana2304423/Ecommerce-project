@@ -12,3 +12,11 @@ Nine Odoo tests and public page checks passed (doc/evidence/upgrade.md and doc/e
 8. Record a new submission reference and download its sample file as staff. Run ./docker/bay restart odoo and check both. Run ./docker/bay upgrade ecom and repeat. Compare checksums and counts. Verify no duplicate menus or fixtures.
 
 After classroom installation and each upgrade, run `./docker/bay check && python3 setup/check_demo.py`. The second command checks rendered cards, exact movie search, series filtering, offers and plans. It requires the original classroom title and plan names.
+
+## Admin verification
+
+Run `./docker/bay verify ecom` on the classroom database. This includes the database backup, module upgrade, Odoo tests and the public checks. The HTTP tests create temporary accounts and transactions, which roll back after the tests.
+
+Sign in at /admin as the main Odoo administrator. Use a separate creator account for /BingeBay/submit/script. Submit a PDF and compare the reference under My submissions with the review queue. Start review, then accept, request changes or reject. A reason is required for changes or rejection. Use Short films to check an MP4 submission and confirm rights before accepting. Use Open full record to handle agreements and publication.
+
+Under User history, look up the creator by name or email. Check submitted works, paid access, current watchlist and the latest 100 browser-reported playback starts. The player reports a start once per player load and the server ignores repeat starts for the same episode within five minutes. These events do not establish watch duration. A portal user must not see this page or open private review downloads.

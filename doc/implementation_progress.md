@@ -100,3 +100,35 @@
 - Verified the host layout and docker compose config with the existing private environment. Project odoo20, ecom, 8069/8072, db-data and odoo-data resolve correctly. All five addons now share one mount on the next deploy. The previous stack is unchanged until deployment. Interactive sudo is unavailable in the agent session.
 - Next validate source, launcher, exact layout, ignored framework files and documentation links. Deploy with ./docker/bay deploy ecom, then run python3 setup/check_demo.py.
 - bash -n docker/bay, bash -n docker/entrypoint.sh, python3 -B setup/check.py (69 core and 61 demo IDs), python3 -B setup/test_policy.py -v (four passed), README and setup links, exact visible root layout and git diff --check passed. The nine Odoo tests were last run before the branding and folder changes.
+
+## Script page and backend investigation
+- Live GET /web/health?db_server_status=1 returned pass and db_server_status true. /odoo and /BingeBay/submit/script redirect anonymous visitors to login. The login form retained the script destination. ./docker/bay check and python3 -B setup/check_demo.py passed including seven titles and legacy redirects.
+- Updated controllers.py and views/site.xml to provide explicit form defaults, retain values on validation errors, restrict revisions to the current partner and handle PDF names with non-Latin characters. No signed-in failure trace available yet. Added action paths in views/backend.xml. Next implement restricted /admin history and moderation, then exercise a submission through HttpCase.
+
+## BingeBay administration
+- Added admin.py, views/admin.xml, the BingeBay Administrator group and enforced final decisions in models/studio.py. The main /admin page has a queue, account lookup, private file download and POST-only review decisions. Rights checks are mandatory for film acceptance. Admins cannot decide their own work.
+- Updated models/catalog.py, commerce.py, security rules, frontend assets and templates for account history and playback starts. Only authorized playback starts reported by the new browser listener are recorded. No earlier viewing history is available.
+- Added tests/test_admin.py with portal-to-reviewer submission and denial cases. Extended docker/bay verify ecom for one maintenance window with backup, upgrade, tests, restart and live checks. Next run the local checks, then verify the live upgrade from a terminal with sudo.
+- bash -n docker/bay, python3 -B setup/check.py (71 BingeBay and 61 demo XML IDs), four policy tests, QWeb expression syntax and git diff --check passed. Explicitly render the new submission revision as the string 0 and handle blank revision values. Docker still requires interactive sudo. The new admin routes and two additional HTTP tests have not run on ecom. Exact next command from ~/BingeBay is ./docker/bay verify ecom.
+
+## Signed-in 404 investigation
+- Screenshot showed Mitchell Admin signed in on /BingeBay/submit/script with a 404. Live guest requests returned 404 for /admin, 303 for /BingeBay/submit/script and even /BingeBay/submit/unknown. The live Creator Hub lacked the updated sign-in message. This indicates the old controller and template remain active. Noninteractive sudo access to Docker logs was denied.
+- Split the script and film routes into literal paths and restricted revision lookup to explicitly supplied IDs. Added a signed-in main-admin HTTP regression test covering all three pages. docker/bay now checks controller and template hashes inside the running container after deployment.
+- Next run ./docker/bay verify ecom in the operator terminal. Check the Odoo test result and mount confirmation. The live fix remains unverified.
+
+## Site-wide 404 audit
+- Live anonymous HTTP checks found /admin, /admin?tab=users and /bingebay returning 404. Seven title pages, five catalog filters, plans, Creator Hub, shop and contact loaded. Both submission URLs required login. PostgreSQL health passed. sudo -n docker ps requires interactive authentication.
+- Updated controllers.py for lowercase bookmarks and views/site.xml plus static/src/site.css so guests sign in and return to a readable title or plans page, never a POST-only cart or watchlist action.
+- Next expand the live route audit and authenticated HTTP coverage, then run local validation and check deployment availability.
+
+### Route coverage and verification
+- Expanded setup/check_demo.py to collect failures across public pages, filters, titles, login gates, database health and legacy links. The pre-upgrade run reported 13 HTTP 404 responses (five admin URLs and eight lowercase URLs) and eight missing guest sign-in links. All seven title pages and six genre filters returned 200. Added three additional format filters after this run.
+- Added portal navigation, watchlist, admin tabs, user history and short-film revision/acceptance HTTP tests in custom_addons/bingebay/tests/test_admin.py. Updated views/site.xml to avoid requesting unavailable media. setup/check.py now compares template targets with route methods.
+- bash -n docker/bay, python3 -B setup/check.py (71 core IDs, 61 demo IDs, 19 distinct template destinations), python3 -B setup/test_policy.py -v (four passed) and git diff --check passed. The route check initially treated a valid episode 0 as a mismatch; fixed the integer matcher.
+- ./docker/bay verify ecom stopped at sudo authentication before any services, database or volumes changed. Docker socket access denied without sudo. Signed-in tests, container file hashes and updated live pages remain unverified.
+- Next run ./docker/bay verify ecom from ~/BingeBay in an interactive Ubuntu terminal. Confirm Odoo test results, mounted file hashes, public checks and signed-in /admin and /BingeBay/submit/script.
+
+### Live verification complete
+- Operator ran ./docker/bay verify ecom. Backup checked, all 14 Odoo tests passed including authenticated navigation, script approval, short-film revision and admin access controls. Mounted admin and submission files matched the project.
+- Fixed the sole false failure in setup/check_demo.py: /admin/ requires login directly like /admin, not a 301 first.
+- Reran python3 -B setup/check_demo.py against localhost. Public routes, seven titles, protected redirects, aliases and PostgreSQL health passed. No service restart needed. No remaining blockers or next steps for the reported 404s.

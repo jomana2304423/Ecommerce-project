@@ -1,0 +1,105 @@
+<odoo>
+    <template id="admin" name="BingeBay Admin">
+        <t t-call="website.layout" title.f="BingeBay Admin">
+            <div id="wrap" class="bb bb-admin">
+                <nav aria-label="Administration">
+                    <a href="/admin" class="bb-mark">BingeBay Admin</a>
+                    <a href="/admin">Review queue</a>
+                    <a href="/admin?tab=users">User history</a>
+                    <a href="/odoo/bingebay-dashboard">Financial reports</a>
+                    <a href="/BingeBay">Storefront</a>
+                </nav>
+                <t t-if="section == 'index'">
+                    <small><t t-out="pending"/> awaiting review</small>
+                    <h1 t-out="'User history' if tab == 'users' else 'Submissions'"/>
+                    <nav aria-label="Filter submissions" t-if="tab != 'users'">
+                        <a t-foreach="[('queue','Pending'),('scripts','Scripts'),('shorts','Short films'),('films','All films'),('accepted','Accepted'),('all','All submissions')]" t-as="opt"
+                           t-attf-href="/admin?tab={{opt[0]}}" t-att-aria-current="'page' if tab == opt[0] else None" t-out="opt[1]"/>
+                    </nav>
+                    <form action="/admin" method="get" class="bb-search">
+                        <input type="hidden" name="tab" t-att-value="tab"/>
+                        <input name="q" t-att-value="query_text" aria-label="Search" t-att-placeholder="'Name or email' if tab == 'users' else 'Title, creator or reference'"/>
+                        <button>Search</button>
+                    </form>
+                    <p t-if="not rows">No results in this view.</p>
+                    <div class="bb-admin-list">
+                        <t t-foreach="rows" t-as="row">
+                            <a t-if="tab == 'users'" t-attf-href="/admin/users/{{row.id}}">
+                                <strong t-out="row.name"/><span t-out="row.email or 'No email'"/><span>View history →</span>
+                            </a>
+                            <a t-else="" t-attf-href="/admin/review/{{row.id}}">
+                                <strong t-out="row.name"/><span t-out="row.partner_id.name"/>
+                                <span><span t-field="row.category"/> · <span t-field="row.kind"/></span>
+                                <small t-field="row.state"/>
+                            </a>
+                        </t>
+                    </div>
+                    <nav><a t-if="previous_url" t-att-href="previous_url">← Previous</a>
+                        <a t-if="next_url" t-att-href="next_url">Next →</a></nav>
+                </t>
+                <t t-if="section == 'review'">
+                    <small><t t-out="work.reference"/> · <span t-field="work.state"/></small>
+                    <h1 t-out="work.name"/>
+                    <a t-attf-href="/admin/users/{{work.partner_id.id}}" t-out="work.partner_id.name"/>
+                    <section class="bb-panel">
+                        <h2><span t-field="work.category"/> · <span t-field="work.kind"/></h2>
+                        <p><t t-out="work.language"/> · <t t-out="work.minutes"/> min · <span t-field="work.create_date"/></p>
+                        <p t-out="work.synopsis"/>
+                        <p t-if="work.kind in ('series','show')"><t t-out="work.seasons"/> seasons · <t t-out="work.episodes"/> episodes</p>
+                        <p t-if="work.style" t-out="work.style"/><p t-if="work.vision" t-out="work.vision"/>
+                        <p t-if="work.territories" t-out="work.territories"/>
+                        <a t-attf-href="/admin/review/{{work.id}}/file">Download <t t-out="work.filename"/></a>
+                    </section>
+                    <p t-if="work.reviewer_id">Last reviewed by <t t-out="work.reviewer_id.name"/> · <span t-field="work.decision_at"/></p>
+                    <p t-if="work.feedback">Feedback to creator · <t t-out="work.feedback"/></p>
+                    <p t-if="review_error" role="alert" t-out="review_error"/>
+                    <p t-if="work.partner_id == request.env.user.partner_id">Another administrator must review your own work.</p>
+                    <form t-elif="work.state in ('submitted','resubmitted','review','rights')" method="post" class="bb-panel">
+                        <t t-call="bingebay.token"/>
+                        <button t-if="work.state in ('submitted','resubmitted')" name="decision" value="review">Start review</button>
+                        <t t-else="">
+                            <p>Explain requested changes or rejection to the creator. Acceptance starts the agreement process.</p>
+                            <textarea name="feedback" aria-label="Feedback to creator" placeholder="Feedback to creator" rows="4" maxlength="4000"></textarea>
+                            <div class="bb-offers">
+                                <button t-if="work.category == 'film' and work.state == 'review'" name="decision" value="rights">Confirm rights checked</button>
+                                <button t-else="" name="decision" value="accept">Accept</button>
+                                <button name="decision" value="revision">Request changes</button>
+                                <button name="decision" value="reject">Reject</button>
+                            </div>
+                        </t>
+                    </form>
+                    <a t-attf-href="/odoo/bingebay-{{'scripts' if work.category == 'script' else 'films'}}/{{work.id}}">Open full record and agreements →</a>
+                </t>
+                <t t-if="section == 'history'">
+                    <small>Account history</small>
+                    <h1 t-out="customer.name"/><p t-out="customer.email"/>
+                    <h2>Orders and viewing access</h2>
+                    <p t-if="not grants">No paid access yet.</p>
+                    <div class="bb-admin-list">
+                        <div t-foreach="grants" t-as="g">
+                            <strong t-out="g.offer_name"/><span t-out="g.order_name"/>
+                            <span><span t-field="g.start"/><t t-if="g.end"> → <span t-field="g.end"/></t></span>
+                            <small t-out="'Revoked' if g.revoked else 'Expired' if g.end and g.end &lt;= now else 'Upcoming' if g.start &gt; now else 'Ending at term' if g.canceled else 'Active'"/>
+                        </div>
+                    </div>
+                    <h2>Submissions</h2>
+                    <p t-if="not works">No submissions.</p>
+                    <div class="bb-admin-list">
+                        <a t-foreach="works" t-as="entry" t-attf-href="/admin/review/{{entry.id}}">
+                            <strong t-out="entry.name"/><span t-field="entry.category"/><span t-field="entry.create_date"/><small t-field="entry.state"/>
+                        </a>
+                    </div>
+                    <h2>Watchlist</h2>
+                    <p t-out="', '.join(favorites.title_id.mapped('name')) or 'Nothing saved.'"/>
+                    <h2>Recent playback starts</h2>
+                    <p t-if="not plays">No playback starts recorded.</p>
+                    <div class="bb-admin-list">
+                        <div t-foreach="plays" t-as="play">
+                            <strong t-out="play.title_id.name"/><span t-out="play.episode_name or ''"/><span t-field="play.create_date"/>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

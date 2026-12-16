@@ -113,6 +113,9 @@ class Submission(models.Model):
                     and self.start <= today <= self.end)
 
     def _review(self, allowed, target):
+        if target in ('accepted', 'rejected') and not (
+                self.env.su or self.env.user.has_group('bingebay.group_admin')):
+            raise AccessError('Only a BingeBay administrator can accept or reject submissions.')
         if self.env.user.partner_id == self.partner_id:
             raise AccessError('Creators cannot decide their own submission.')
         self._step(allowed, target, reviewer_id=self.env.uid, decision_at=fields.Datetime.now())

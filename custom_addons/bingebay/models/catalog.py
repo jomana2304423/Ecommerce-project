@@ -130,3 +130,15 @@ class Favorite(models.Model):
     partner_id = fields.Many2one('res.partner', required=True, ondelete='cascade')
     title_id = fields.Many2one('bay.title', required=True, ondelete='cascade')
     _unique = models.Constraint('UNIQUE(partner_id,title_id)', 'Already saved.')
+
+
+class Play(models.Model):
+    _name = 'bay.play'
+    _description = 'Playback start reported by the website'
+    _rec_name = 'title_id'
+    _order = 'id desc'
+
+    partner_id = fields.Many2one('res.partner', required=True, index=True, ondelete='cascade')
+    title_id = fields.Many2one('bay.title', required=True, ondelete='cascade')
+    episode_id = fields.Many2one('bay.episode', ondelete='cascade')
+    episode_name = fields.Char(related="episode_id.name")
