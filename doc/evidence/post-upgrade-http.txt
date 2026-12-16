@@ -1,0 +1,11 @@
+/bay HTTP 200
+/bay/plans HTTP 200
+/bay/creators HTTP 200
+/bay displayed 7 cards
+/bay?q=Orbit%20of%20Dust displayed 1 cards
+/bay?kind=series displayed 1 cards
+Movie offers, anonymous player visibility and four plans checked
+/bay/me anonymous HTTP 303 to login
+/bay/submit/script anonymous HTTP 303 to login
+/bay/submit/film anonymous HTTP 303 to login
+/bay/media/1/0 anonymous HTTP 303 to login

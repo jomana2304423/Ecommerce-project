@@ -25,7 +25,16 @@ class Bay(http.Controller):
         values.update(kinds=KINDS, page=page, money=self.env.company.currency_id.name)
         return request.render('bingebay.site', values)
 
-    @http.route('/bay', auth='public', website=True)
+    @http.route(['/bay', '/bay/<path:rest>'], auth='public', website=True,
+                methods=['GET'], sitemap=False)
+    def legacy_url(self, rest='', **kwargs):
+        """Keep existing bookmarks and query strings working."""
+        from urllib.parse import quote
+        target = '/BingeBay' + ('/' + quote(rest) if rest else '')
+        query = request.httprequest.query_string.decode('ascii', errors='ignore')
+        return request.redirect(target + ('?' + query if query else ''), code=301)
+
+    @http.route('/BingeBay', auth='public', website=True)
     def catalog(self, q='', kind='', genre='', **kw):
         domain = [('name', 'ilike', q[:100])] if q else []
         if kind == 'original':
@@ -39,7 +48,7 @@ class Bay(http.Controller):
                             genres=self.env['bay.genre'].sudo().search([]),
                             sponsors=self.env['bay.sponsor'].sudo()._live())
 
-    @http.route('/bay/title/<int:ident>', auth='public', website=True)
+    @http.route('/BingeBay/title/<int:ident>', auth='public', website=True)
     def title(self, ident, **kw):
         title = self._title(ident)
         user = self.env.user
@@ -47,12 +56,12 @@ class Bay(http.Controller):
                             saved=not user._is_public() and title in self._mine('favorite').title_id,
                             allowed=not user._is_public() and title._allowed(user.partner_id))
 
-    @http.route('/bay/plans', auth='public', website=True)
+    @http.route('/BingeBay/plans', auth='public', website=True)
     def plans(self, **kw):
         offers = self.env['bay.offer'].sudo().search([('kind', 'in', ['month', 'year'])]).filtered(lambda offer: offer._sellable())
         return self._render('plans', offers=offers)
 
-    @http.route('/bay/cart/<int:ident>', auth='user', website=True, methods=['POST'])
+    @http.route(['/BingeBay/cart/<int:ident>', '/bay/cart/<int:ident>'], auth='user', website=True, methods=['POST'])
     def cart(self, ident, **kw):
         offer = self.env['bay.offer'].sudo().browse(ident).exists()
         if not offer or not offer._sellable() or not offer.product_id._is_add_to_cart_allowed():
@@ -63,7 +72,7 @@ class Bay(http.Controller):
             cart._cart_add(offer.product_id.id, 1)
         return request.redirect('/shop/cart')
 
-    @http.route('/bay/save/<int:ident>', auth='user', website=True, methods=['POST'])
+    @http.route(['/BingeBay/save/<int:ident>', '/bay/save/<int:ident>'], auth='user', website=True, methods=['POST'])
     def save(self, ident, **kw):
         title = self._title(ident)
         entry = self._mine('favorite').filtered(lambda f: f.title_id == title)
@@ -71,9 +80,9 @@ class Bay(http.Controller):
             entry.unlink()
         else:
             self.env['bay.favorite'].sudo().create({'partner_id': self.env.user.partner_id.id, 'title_id': ident})
-        return request.redirect('/bay/title/%s' % ident)
+        return request.redirect('/BingeBay/title/%s' % ident)
 
-    @http.route('/bay/me', auth='user', website=True)
+    @http.route('/BingeBay/me', auth='user', website=True)
     def account(self, **kw):
         who = self.env.user.partner_id
         passes = self.env['bay.pass'].sudo()._library(who)
@@ -83,7 +92,7 @@ class Bay(http.Controller):
             saved=self._mine('favorite').title_id.filtered(lambda title: title._available()), grants=self._mine('pass'),
             works=self._mine('submission'), earnings=self._mine('royalty'), carts=carts, now=fields.Datetime.now())
 
-    @http.route('/bay/resume/<int:ident>', auth='user', website=True, methods=['POST'])
+    @http.route(['/BingeBay/resume/<int:ident>', '/bay/resume/<int:ident>'], auth='user', website=True, methods=['POST'])
     def resume(self, ident, **kw):
         cart = self.env['sale.order'].sudo().browse(ident).exists()
         if (not cart or cart.partner_id != self.env.user.partner_id or not cart.bay_abandoned
@@ -94,15 +103,15 @@ class Bay(http.Controller):
         request.session['website_sale_cart_quantity'] = cart.cart_quantity
         return request.redirect('/shop/cart')
 
-    @http.route('/bay/end/<int:ident>', auth='user', website=True, methods=['POST'])
+    @http.route(['/BingeBay/end/<int:ident>', '/bay/end/<int:ident>'], auth='user', website=True, methods=['POST'])
     def cancel(self, ident, **kw):
         grant = self._mine('pass').filtered(lambda g: g.id == ident and g.kind in ('month', 'year'))
         if not grant:
             raise NotFound()
         grant.canceled = True
-        return request.redirect('/bay/me')
+        return request.redirect('/BingeBay/me')
 
-    @http.route('/bay/media/<int:ident>/<int:episode>', auth='user', website=True)
+    @http.route('/BingeBay/media/<int:ident>/<int:episode>', auth='user', website=True)
     def media(self, ident, episode, **kw):
         title = self._title(ident)
         if not title._allowed(self.env.user.partner_id):
@@ -119,11 +128,11 @@ class Bay(http.Controller):
         response.headers['Cache-Control'] = 'private, no-store'
         return response
 
-    @http.route('/bay/creators', auth='public', website=True)
+    @http.route('/BingeBay/creators', auth='public', website=True)
     def hub(self, **kw):
         return self._render('hub')
 
-    @http.route('/bay/submit/<string:category>', auth='user', website=True, methods=['GET', 'POST'])
+    @http.route('/BingeBay/submit/<string:category>', auth='user', website=True, methods=['GET', 'POST'])
     def submit(self, category, revision='0', **post):
         if category not in ('script', 'film') or not revision.isdigit():
             raise NotFound()
@@ -156,7 +165,7 @@ class Bay(http.Controller):
                         row = self.env['bay.submission'].sudo().create(dict(vals, category=category,
                             partner_id=self.env.user.partner_id.id))
                     row.action_submit()
-                return request.redirect('/bay/me#works')
+                return request.redirect('/BingeBay/me#works')
             except (ValidationError, ValueError) as exc:
                 error = str(exc) if isinstance(exc, ValidationError) else 'Check numeric fields.'
         return self._render('submit', category=category, prior=prior, error=error)

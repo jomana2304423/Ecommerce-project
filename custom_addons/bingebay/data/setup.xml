@@ -2,12 +2,12 @@
     <record id="base.default_website" model="website">
         <field name="logo" type="bytes" file="bingebay/static/description/logo.png"/>
         <field name="favicon" type="bytes" file="bingebay/static/description/icon.png"/>
-        <field name="homepage_url">/bay</field>
+        <field name="homepage_url">/BingeBay</field>
         <field name="account_on_checkout">mandatory</field>
     </record>
     <record id="browse" model="website.menu">
         <field name="name">BingeBay</field>
-        <field name="url">/bay</field>
+        <field name="url">/BingeBay</field>
         <field name="website_id" ref="base.default_website"/>
         <field name="parent_id" search="[('website_id','=',ref('base.default_website')),('parent_id','=',False)]"/>
     </record>

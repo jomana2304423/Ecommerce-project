@@ -1,0 +1,46 @@
+name: odoo20
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DB_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Use ./docker/bay with the existing private environment}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-odoo} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    build: .
+    image: odoo-ecom:20.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-odoo}
+      DB_PASSWORD: ${DB_PASSWORD:?Use ./docker/bay with the existing private environment}
+      ODOO_DB: ${ODOO_DB:-ecom}
+      ODOO_INIT_MODULES: ${ODOO_INIT_MODULES:-website_sale,fathy,bingebay}
+      ODOO_WITH_DEMO: ${ODOO_WITH_DEMO:-false}
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+      - "${ODOO_GEVENT_PORT:-8072}:8072"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./custom_addons:/opt/odoo/custom_addons:ro
+      - ${ODOO_ROOT:-../odoo}/config/odoo.conf:/etc/odoo/odoo.conf:ro
+    # On an existing installation skip automatic database and demo initialization.
+    command: ["--addons-path=${BAY_PATHS:-/opt/odoo/addons,/opt/odoo/custom_addons}"]
+
+volumes:
+  db-data:
+  odoo-data:

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export BINGEBAY_ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$(dirname "$0")/.."
 check_site() {
     local page code attempt
-    for page in bay bay/plans bay/creators; do
+    for page in BingeBay BingeBay/plans BingeBay/creators; do
         for attempt in {1..15}; do
             if code=$(curl -sS --connect-timeout 3 --max-time 20 -o /dev/null -w '%{http_code}' "http://localhost:8069/$page"); then
                 case "$code" in
@@ -13,7 +13,7 @@ check_site() {
                 esac
             fi
             if (( attempt == 15 )); then
-                echo "Odoo did not become ready. Check ./bay logs --tail=80 odoo" >&2
+                echo "Odoo did not become ready. Check ./docker/bay logs --tail=80 odoo" >&2
                 return 1
             fi
             echo "Waiting for Odoo ($attempt/15)..."
@@ -25,15 +25,19 @@ if [[ ${1:-} == check ]]; then
     check_site
     exit
 fi
-cd "${ODOO_ROOT:-$HOME/odoo}"
-paths=$(awk -F= '/^addons_path *=/{gsub(/ /,"",$2);print $2}' config/odoo.conf)
+export ODOO_ROOT="${ODOO_ROOT:-$HOME/odoo}"
+if [[ ! -r "$ODOO_ROOT/.env" || ! -r "$ODOO_ROOT/config/odoo.conf" ]]; then
+    echo "Set ODOO_ROOT to the directory with your private .env and config/odoo.conf" >&2
+    exit 1
+fi
+paths=$(awk -F= '/^addons_path *=/{gsub(/ /,"",$2);print $2}' "$ODOO_ROOT/config/odoo.conf")
 test -n "$paths"
-export BAY_PATHS="$paths,/opt/odoo/bingebay_addons"
+export BAY_PATHS="$paths"
 deploy_compose() {
     compose "$@" </dev/null
 }
 compose() {
-    sudo BINGEBAY_ROOT="$BINGEBAY_ROOT" BAY_PATHS="$BAY_PATHS" docker compose -p odoo20 -f docker-compose.yml -f "$BINGEBAY_ROOT/config/compose.yml" "$@"
+    sudo ODOO_ROOT="$ODOO_ROOT" BAY_PATHS="$BAY_PATHS" docker compose --env-file "$ODOO_ROOT/.env" -p odoo20 -f docker-compose.yml "$@"
 }
 backup_data() {
     umask 077
@@ -76,7 +80,7 @@ deploy)
     deploy_compose up -d --no-deps odoo
     trap - EXIT
     echo "[6/6] Checking the mount and website"
-    deploy_compose exec -T odoo test -r /opt/odoo/bingebay_addons/bingebay/__manifest__.py
+    deploy_compose exec -T odoo test -r /opt/odoo/custom_addons/bingebay/__manifest__.py
     check_site
     ;;
 

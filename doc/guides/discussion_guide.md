@@ -1,7 +1,7 @@
 # Discussion sequence
 
 1. Explain why repeat consumer memberships are the primary offer. Distinguish direct sales, sponsor exposure and creator expenses using business_model.md.
-2. Show Docker Compose mounting two source folders. Explain how the manifest orders dependencies and the imports register models. Show a Many2one title link and a Many2many plan catalog in the ERD.
+2. Show Docker Compose mounting the project custom_addons folder. Explain how the manifest orders dependencies and the imports register models. Show a Many2one title link and a Many2many plan catalog in the ERD.
 3. Compare a QWeb form to the backend action. XML IDs identify records across upgrades. A menu opens an action. A domain restricts rows and group_by changes presentation. A status bar shows the state. Python checks the transition even outside the UI.
 4. Demonstrate the order to library path. Explain why authorization alone is insufficient, how a unique line prevents double delivery and why the server checks each new stream request.
 5. Contrast writer production stages with finished-film rights review. Explain why the creator keeps ownership on submission and how a signed rate applies to direct sales.

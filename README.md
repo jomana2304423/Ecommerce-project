@@ -1,7 +1,17 @@
-# BingeBay - E-commerce Phase 2
+# BingeBay
 
-Two local Odoo 20 addons share the instructor stack. Start with [recovery status](docs/implementation_progress.md), [environment](docs/environment_setup.md) and [deployment](docs/deployment.md). The management app is bingebay. Install bingebay_demo only on a classroom database. It publishes fictional products and includes a sample clip.
+Open [BingeBay](http://localhost:8069/BingeBay) after upgrading the addon. Existing bookmarks under `/bay` redirect to the new address.
 
-Run lightweight checks with `bash -n bay && python3 scripts/check.py && python3 scripts/test_policy.py -v`. The local checks cannot certify an installation.
+## Run locally
 
-See the [rubric](docs/phase2_requirements.md), [discussion](docs/discussion_guide.md), [test walkthrough](docs/testing.md) and [team log](docs/team_contributions.md). No instructor approval for electronic delivery has been recorded.
+On a fresh clone, restore local framework files with `python3 setup/prepare.py ~/odoo.zip` first. This VM is already prepared. Use `./docker/bay deploy ecom` to back up the existing classroom database and upgrade the app. Run `./docker/bay check && python3 setup/check_demo.py` to verify the public pages and classroom catalog. Install the sample catalog only once.
+
+## Project guide
+
+- [Setup](doc/guides/environment_setup.md) and [deployment](doc/guides/deployment.md) explain how the `docker/bay` command and `config/` connect to the instructor stack.
+- `custom_addons/bingebay/` contains the Odoo app. `custom_addons/bingebay_demo/` contains the optional sample catalog and playback clip.
+- [Design](doc/design/architecture.md) and [source map](doc/design/module_structure.md) describe the models, routes and views.
+- [Testing](doc/guides/testing.md), [evidence](doc/evidence/) and [progress](doc/implementation_progress.md) track verification.
+- [Discussion guide](doc/guides/discussion_guide.md) and [team log](doc/guides/team_contributions.md) support the project presentation.
+
+Run `bash -n docker/bay && python3 setup/check.py && python3 -B setup/test_policy.py -v` for lightweight checks.

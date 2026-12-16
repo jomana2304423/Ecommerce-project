@@ -2,7 +2,7 @@
     <template id="token"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/></template>
     <template id="cards">
         <div class="bb-grid">
-            <a t-foreach="items" t-as="film" t-attf-href="/bay/title/{{film.id}}" class="bb-card">
+            <a t-foreach="items" t-as="film" t-attf-href="/BingeBay/title/{{film.id}}" class="bb-card">
                 <div t-attf-class="bb-art tone-{{film.id % 6}}">
                     <img t-if="film.poster" t-att-src="image_data_uri(film.poster.content)" alt=""/>
                     <span t-else="" t-out="film.name"/>
@@ -12,11 +12,11 @@
                 <div><span t-field="film.kind"/> · <span t-out="', '.join(film.genres.mapped('name')) or film.language"/></div>
             </a>
         </div>
-        <p t-if="not items">No titles here yet. <a href="/bay">Browse all</a></p>
+        <p t-if="not items">No titles here yet. <a href="/BingeBay">Browse all</a></p>
     </template>
     <template id="offers">
         <div class="bb-offers">
-            <form t-foreach="offers" t-as="deal" method="post" t-attf-action="/bay/cart/{{deal.id}}">
+            <form t-foreach="offers" t-as="deal" method="post" t-attf-action="/BingeBay/cart/{{deal.id}}">
                 <t t-call="bingebay.token"/>
                 <small t-field="deal.kind"/>
                 <h3 t-out="deal.product_id.name"/>
@@ -31,20 +31,20 @@
         <t t-call="website.layout">
             <div id="wrap" class="bb">
                 <nav>
-                    <a href="/bay" class="bb-mark">BingeBay</a>
-                    <a href="/bay?kind=movie">Movies</a><a href="/bay?kind=series">Series</a>
-                    <a href="/bay?kind=show">Shows</a><a href="/bay?kind=short">Short films</a>
-                    <a href="/bay?kind=original">Originals</a><a href="/bay/plans">Plans</a>
-                    <a href="/bay/creators">Creator Hub</a><a href="/bay/me">My library</a>
-                    <a href="/bay/me#saved">Watchlist</a><a href="/shop/cart">Cart</a>
+                    <a href="/BingeBay" class="bb-mark">BingeBay</a>
+                    <a href="/BingeBay?kind=movie">Movies</a><a href="/BingeBay?kind=series">Series</a>
+                    <a href="/BingeBay?kind=show">Shows</a><a href="/BingeBay?kind=short">Short films</a>
+                    <a href="/BingeBay?kind=original">Originals</a><a href="/BingeBay/plans">Plans</a>
+                    <a href="/BingeBay/creators">Creator Hub</a><a href="/BingeBay/me">My library</a>
+                    <a href="/BingeBay/me#saved">Watchlist</a><a href="/shop/cart">Cart</a>
                 </nav>
                 <t t-if="page == 'catalog'">
                     <section t-if="titles and not (kind or q or genre)" class="bb-hero">
                         <small>In the spotlight</small><h1 t-out="titles[0].name"/>
                         <p t-out="titles[0].synopsis"/>
-                        <a class="bb-cta" t-attf-href="/bay/title/{{titles[0].id}}">Explore title →</a>
+                        <a class="bb-cta" t-attf-href="/BingeBay/title/{{titles[0].id}}">Explore title →</a>
                     </section>
-                    <form action="/bay" class="bb-search">
+                    <form action="/BingeBay" class="bb-search">
                         <input name="q" t-att-value="q" placeholder="Search titles" aria-label="Title"/>
                         <select name="kind" aria-label="Format"><option value="">All formats</option>
                             <option t-foreach="kinds + [('original','Originals')]" t-as="k" t-att-value="k[0]" t-att-selected="kind == k[0]" t-out="k[1]"/>
@@ -56,8 +56,8 @@
                     </form>
                     <h2>Explore the catalog</h2>
                     <t t-call="bingebay.cards" items="titles"/>
-                    <section class="bb-panel"><h2>One plan, more stories.</h2><a href="/bay/plans">Compare plans →</a></section>
-                    <section class="bb-panel"><h2>Your work on screen.</h2><a href="/bay/creators">Submit a script or film →</a></section>
+                    <section class="bb-panel"><h2>One plan, more stories.</h2><a href="/BingeBay/plans">Compare plans →</a></section>
+                    <section class="bb-panel"><h2>Your work on screen.</h2><a href="/BingeBay/creators">Submit a script or film →</a></section>
                     <h2 id="sponsors">Our partners</h2>
                     <p t-foreach="sponsors" t-as="s"><img t-if="s.logo" t-att-src="image_data_uri(s.logo.content)" height="48" alt=""/> <t t-out="s.name"/> · <t t-out="s.placement"/></p>
                     <a href="/contactus">Sponsor a production →</a>
@@ -65,7 +65,7 @@
                 <t t-if="page == 'detail'">
                     <small t-field="current_title.kind"/><h1 t-out="current_title.name"/><p t-out="current_title.synopsis"/>
                     <p><t t-out="current_title.language"/> · <span t-field="current_title.method"/> · <span t-field="current_title.origin"/></p>
-                    <form method="post" t-attf-action="/bay/save/{{current_title.id}}"><t t-call="bingebay.token"/>
+                    <form method="post" t-attf-action="/BingeBay/save/{{current_title.id}}"><t t-call="bingebay.token"/>
                         <button t-out="'Remove from watchlist' if saved else '+ Watchlist'"/>
                     </form>
                     <t t-if="allowed">
@@ -74,25 +74,25 @@
                                 <h2 t-out="season.name"/>
                                 <details t-foreach="season.episodes.filtered('published')" t-as="ep">
                                     <summary><t t-out="ep.number"/> · <t t-out="ep.name"/></summary>
-                                    <video controls="controls" preload="none" t-attf-src="/bay/media/{{current_title.id}}/{{ep.id}}"/>
+                                    <video controls="controls" preload="none" t-attf-src="/BingeBay/media/{{current_title.id}}/{{ep.id}}"/>
                                 </details>
                             </section>
                         </t>
-                        <video t-else="" controls="controls" preload="metadata" t-attf-src="/bay/media/{{current_title.id}}/0"/>
+                        <video t-else="" controls="controls" preload="metadata" t-attf-src="/BingeBay/media/{{current_title.id}}/0"/>
                     </t>
-                    <h2>Viewing options</h2><t t-call="bingebay.offers"/><a href="/bay/plans">Explore memberships →</a>
+                    <h2>Viewing options</h2><t t-call="bingebay.offers"/><a href="/BingeBay/plans">Explore memberships →</a>
                 </t>
                 <t t-if="page == 'plans'"><h1>Choose your plan</h1><p>Pay once per term. Renew manually. No automatic charges.</p><t t-call="bingebay.offers"/></t>
                 <t t-if="page == 'hub'">
                     <small>Creator Hub</small><h1>From page to screen.</h1>
-                    <section class="bb-panel"><h2>For writers</h2><p>Pitch an original script for AI production. Our team reviews your vision and negotiates rights before production. No submission fee.</p><a class="bb-cta" href="/bay/submit/script">Submit a script</a></section>
-                    <section class="bb-panel"><h2>For filmmakers</h2><p>Send a finished work for distribution review. Traditional, mixed and AI productions are welcome.</p><a class="bb-cta" href="/bay/submit/film">Submit a film</a></section>
-                    <a href="/bay/me#works">Track your work →</a>
+                    <section class="bb-panel"><h2>For writers</h2><p>Pitch an original script for AI production. Our team reviews your vision and negotiates rights before production. No submission fee.</p><a class="bb-cta" href="/BingeBay/submit/script">Submit a script</a></section>
+                    <section class="bb-panel"><h2>For filmmakers</h2><p>Send a finished work for distribution review. Traditional, mixed and AI productions are welcome.</p><a class="bb-cta" href="/BingeBay/submit/film">Submit a film</a></section>
+                    <a href="/BingeBay/me#works">Track your work →</a>
                 </t>
                 <t t-if="page == 'submit'">
                     <h1>Submit a <t t-out="category"/></h1>
                     <p t-if="error" role="alert" t-out="error"/>
-                    <form method="post" class="bb-work" enctype="multipart/form-data" t-attf-action="/bay/submit/{{category}}">
+                    <form method="post" class="bb-work" enctype="multipart/form-data" t-attf-action="/BingeBay/submit/{{category}}">
                         <t t-call="bingebay.token"/><input type="hidden" name="revision" t-att-value="prior.id or 0"/>
                         <label>Title<input name="name" required="required" t-att-value="prior.name"/></label>
                         <label>Format<select name="kind"><option t-foreach="kinds" t-as="k" t-att-selected="prior.kind == k[0]" t-att-value="k[0]" t-out="k[1]"/></select></label>
@@ -115,7 +115,7 @@
                 </t>
                 <t t-if="page == 'me'">
                     <h1>My library</h1><a href="/my">Account and orders</a> · <a href="#works">Submissions</a> · <a href="#earnings">Earnings</a>
-                    <form t-foreach="carts" t-as="cart" method="post" t-attf-action="/bay/resume/{{cart.id}}"><t t-call="bingebay.token"/><button>Resume cart <t t-out="cart.name"/></button></form>
+                    <form t-foreach="carts" t-as="cart" method="post" t-attf-action="/BingeBay/resume/{{cart.id}}"><t t-call="bingebay.token"/><button>Resume cart <t t-out="cart.name"/></button></form>
                     <t t-call="bingebay.cards" items="library"/>
                     <h2 id="saved">Watchlist</h2><t t-call="bingebay.cards" items="saved"/>
                     <h2>Subscriptions, rentals and purchases</h2>
@@ -123,8 +123,8 @@
                         <strong t-out="g.line_id.product_id.name"/> · <span t-field="g.kind"/>
                         <p t-out="'Revoked' if g.revoked else 'Expired' if g.end and g.end &lt;= now else 'Upcoming' if g.start &gt; now else 'Ending at term' if g.canceled else 'Active'"/>
                         <p><span t-field="g.start"/> <span t-if="g.end"> → <span t-field="g.end"/></span></p>
-                        <t t-if="g.kind in ('month','year')"><a href="/bay/plans">Renew manually</a>
-                            <form t-if="not g.canceled and not g.revoked and g.end &gt; now" method="post" t-attf-action="/bay/end/{{g.id}}"><t t-call="bingebay.token"/><button>Cancel at term end</button></form>
+                        <t t-if="g.kind in ('month','year')"><a href="/BingeBay/plans">Renew manually</a>
+                            <form t-if="not g.canceled and not g.revoked and g.end &gt; now" method="post" t-attf-action="/BingeBay/end/{{g.id}}"><t t-call="bingebay.token"/><button>Cancel at term end</button></form>
                         </t>
                     </section>
                     <h2 id="works">My submissions</h2>
@@ -132,7 +132,7 @@
                         <small t-out="work.reference"/><h3 t-out="work.name"/><span t-field="work.state"/> <span t-if="work.projects" t-field="work.projects.state"/>
                         <p t-out="work.feedback"/>
                         <p t-if="work.state in ['confirmed','production','ready','published']"><t t-out="work.rights"/> · <t t-out="work.rate"/>% · <span t-field="work.start"/> to <span t-field="work.end"/></p>
-                        <a t-if="work.state == 'revision'" t-attf-href="/bay/submit/{{work.category}}?revision={{work.id}}">Revise and resubmit</a>
+                        <a t-if="work.state == 'revision'" t-attf-href="/BingeBay/submit/{{work.category}}?revision={{work.id}}">Revise and resubmit</a>
                     </section>
                     <h2 id="earnings">Creator earnings · <t t-out="money"/></h2>
                     <p t-foreach="earnings" t-as="r"><t t-out="r.agreement_id.name"/> · <t t-out="r.rate"/>% · <t t-out="r.amount"/> · <t t-out="'Reversed' if r.reversed else 'Settled' if r.settlement else 'Accrued'"/></p>
